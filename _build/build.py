@@ -40,6 +40,11 @@ GFORM_FIELDS = {"email": "entry.1728941795", "name": "entry.2006408268", "ok": "
 # its call, every place the copy names it, and the still prints (images/birds/<bird>/ is copied over images/walk/ on build).
 # the emblem and the logo are the same drawing either way. to switch back: set "raven", run this file, commit, push.
 BIRD = "crow"
+
+# /go = the address inside the QR code at the end of the YouTube episodes (the QR tree end card). THE CODE NEVER CHANGES,
+# only this line does. to send people somewhere else: put the new address here (a full https:// link, or SITE + "/films/"),
+# run this file, commit, push. a minute or two later every QR code ever shown points at the new place.
+GO_TO = SITE + "/yt/"
 LAND_DAY_ONE = "2026-09"  # month only in public, never the exact day
 
 # /road = pneuma nomads (winter travel), in the PN look, not the almanac. pneumanomads.xyz points here.
@@ -1248,6 +1253,18 @@ def moved(title, to, canonical):
 <body><p>this way: <a href="{to}">sameoldsamsara.xyz/{canonical}</a></p></body></html>
 """
 
+def go_page():
+    """sameoldsamsara.xyz/go, the QR code's address. it sends people on to GO_TO three ways (script, meta refresh, a link to tap),
+    and the home page is always there as the way back if the place it points at is ever down."""
+    to = GO_TO.strip() or SITE + "/"
+    assert to.startswith("https://"), "GO_TO must be a full https:// address"
+    return f"""<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>this way | Same Old Samsara</title>
+<meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer-when-downgrade"><link rel="icon" type="image/svg+xml" href="../favicon/favicon.svg">
+<meta http-equiv="refresh" content="1; url={e(to)}"><script>location.replace({json.dumps(to)});</script>
+<style>body{{margin:0;min-height:100vh;display:grid;place-items:center;background:#fff4d9;color:#514f4c;font:18px/1.6 Georgia,serif;text-align:center}}a{{color:#514f4c}}p{{margin:.4em 1em}}</style></head>
+<body><main><p>this way: <a href="{e(to)}">{e(to.removeprefix("https://").rstrip("/"))}</a></p><p><small>not loading? the home page is <a href="{SITE}/">sameoldsamsara.xyz</a>.</small></p></main></body></html>
+"""
+
 def about_page():
     base = "../"
     body = f"""<section class="hero small"><div class="wrap hero-text">
@@ -1616,6 +1633,7 @@ if __name__ == "__main__":
     write("recipes/index.html", recipes_page())
     for r in RECIPES: write(f"recipes/{r['slug']}/index.html", recipe_detail(r))
     write("road/index.html", road_page())
+    write("go/index.html", go_page())
     write("404.html", notfound())
     write("beadingpatterns.html", old_patterns_redirect())
     write("llms.txt", llms_txt())
@@ -1624,4 +1642,4 @@ if __name__ == "__main__":
     for night in ("", "-night"): variant(f"images/walk/0-gate{night}.webp", 720)      # walk.css paints these behind the walk on a phone
     variant("images/road/0-leave.webp", 720)                                         # and road.css paints this one behind the road
     check_jewelry()
-    print("built", 17 + len(paged) + len(RECIPES), "pages")
+    print("built", 18 + len(paged) + len(RECIPES), "pages")
