@@ -619,7 +619,7 @@ def yt_embed(ep, base, slot=(330, 640), lazy=True):
 
 # the one way the series is described, everywhere
 DOC_LINE = "A documentary about our first year out here. Episode 1 starts at the very beginning, when we first stepped onto the land."
-FILMS_NEXT = "New episodes through the winter. Season 2 starts spring 2027."     # nothing here goes stale before spring
+FILMS_NEXT = "Season 1 is complete, 11 episodes. Season 2 starts in 2027."     # only llms.txt uses this. update it when season 2 starts
 MONTH_NAMES = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"]
 
 def month_of(iso):
