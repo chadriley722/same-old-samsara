@@ -1047,7 +1047,7 @@ def films_page():
     body = f"""<section class="hero small"><div class="wrap hero-text">
   <h1>films</h1><p class="tag">{e(first_line.lower())}.</p>
   <p class="def">{e(rest)} We're Chad and Daniel, a couple with no homesteading background and one camera.</p>
-  <p class="label status">season 1 · {n} episodes so far · {e(FILMS_NEXT.lower().replace(". ", " · ").rstrip("."))}</p>
+  <p class="label status">season 1 · {n} episodes · season 2 starts in 2027</p>
 </div></section>
 <section class="section"><div class="wrap">{section_head("season 1", "2026")}{film_main(base, lazy=False)}
   <p class="lede reveal films-lede">New here? Start at episode 1. It's one story, told in order.</p>
