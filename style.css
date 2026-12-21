@@ -244,6 +244,17 @@ h3.mini { font-size: 22px; margin: 22px 0 10px; }
 .wcard h3 { font-size: 19px; margin: 10px 0 2px; }
 .wcard img { width: 100%; }
 @media (max-width: 560px) { .wgrid { grid-template-columns: 1fr 1fr; gap: 12px; } .wcard { padding: 7px 7px 11px; } .wcard h3 { font-size: 16.5px; } .wcard .label { font-size: 13px; } }
+/* the apparel on the wear page: a photo beside what it is, what it costs and how it fits. the whole card is one link to its listing */
+.agrid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.acard { display: grid; grid-template-columns: 250px 1fr; gap: 18px; align-items: start; text-decoration: none; color: inherit; background: var(--card); padding: 12px; box-shadow: var(--shadow); transition: transform .3s; }
+.acard:hover { transform: translateY(-4px); color: inherit; }
+.acard img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.acard h3 { font-size: 24px; margin: 4px 0 8px; }
+.acard p { font-size: 15.5px; line-height: 1.5; margin: 0 0 8px; }
+.acard .fit { color: var(--ink-soft); font-size: 14.5px; }
+.acard .btn { margin-top: 6px; font-size: 14px; padding: 9px 16px; }
+@media (max-width: 1080px) { .agrid { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .acard { grid-template-columns: 1fr; gap: 12px; padding: 9px 9px 16px; } .acard-text { padding: 0 4px; } }
 
 /* ---------- wheel of the year ---------- */
 .wheel-wrap { display: grid; grid-template-columns: minmax(260px, 440px) 1fr; gap: 40px; align-items: center; }

@@ -32,13 +32,14 @@ Do this the same day the episode is public on YouTube, so "watch the newest epis
 That one entry updates the home page's first screen, the films stop, the episode list, /films, /yt, /ig, /pin, the video schema and llms.txt.
 The build also makes the phone sized copies of the thumbnail (in `images/r/`), so commit that folder too.
 
-4. **While you're there, look at the jewelry.** Open each piece in `JEWELRY` on Etsy. Take out any that are gone and set `JEWELRY_CHECKED` to today. The build prints a reminder when it's been more than 45 days.
+4. **While you're there, look at the apparel and the jewelry.** Open each piece in `APPAREL` and `JEWELRY` on Etsy. Take out any that are gone, fix any apparel price that changed, and set `WEAR_CHECKED` to today. The build prints a reminder when it's been more than 30 days.
 
 ## other things that need a hand edit
 - Road vlog: `ROAD_LATEST` in build.py + `images/road/latest-vlog.jpg` (960x540). That also changes the picture on the big screen on /road. Nothing else to do.
 - Pattern relisted on Etsy: set its `"live": True` in `PATTERNS`.
 - The free pattern to feature: move `"featured": True` to another free pattern. `"hold": True` keeps a free one at the back of the line (the christmas tree has it until its redo is test stitched).
 - A new free pattern: `"free": True`, its PDF at `assets/<file>.pdf`. Every free pattern gets its own page with the download button, so no card ever opens a bare PDF.
+- Apparel: the `APPAREL` list. A square photo in `images/shop/`, the Etsy listing number, the price (it IS shown on the site), a short blurb and a fit line.
 - Jewelry: the `JEWELRY` list. A square photo in `images/shop/`, the Etsy listing number, no prices (they live on Etsy).
 - The address behind "email us": `HI` in build.py holds it scrambled, so it's in no page and not in this repo in plain text. To change it, run `scramble("the new address")` and paste what it prints.
 

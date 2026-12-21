@@ -9,7 +9,7 @@ Copies pattern images from Same Old Samsara/Patterns/<design>/UPLOAD TO ETSY/ wh
 Makes the phone sized copies of every picture in images/r/ (see pic() below). Commit that folder with the rest.
 
 To update: change EPISODES / JEWELRY / PATTERNS / SPOTS below and rerun.
-  - a new episode → one dict at the top of EPISODES. While you're there, check the JEWELRY pieces are still for sale and bump JEWELRY_CHECKED
+  - a new episode → one dict at the top of EPISODES. While you're there, check the APPAREL + JEWELRY pieces are still for sale (and the apparel prices) and bump WEAR_CHECKED
   - Kit account made → paste the form id into KIT_FORM (signups move from the Google Form to Kit)
   - rotate the free pattern → move "featured": True to another free pattern (every free one has its own page, pdf at assets/<file>.pdf)
 """
@@ -85,25 +85,42 @@ EPISODES = [
      "img": "images/ep1-we-bought-land.jpg", "blurb": "34 acres of goldenrod and woods in Central New York. How we found it, the rough perc test, and the first walk as owners."},
 ]
 
-# the jewelry page, in page order. the first four are also the little row at the jewelry stop on the home page.
-# No prices here on purpose: they change on Etsy and nobody remembers to change them here. Each piece links to its own listing.
+# the wear page: the apparel first, then the jewelry. the apparel is also the row of four at the wear stop on the home page.
 # id = the Etsy listing number. img = a square photo in images/shop/. alt = what's in the photo.
-# When a piece sells out for good, take its line out. JEWELRY_CHECKED = the last day someone looked: the build nags when it's old.
-# Nov 12, 2026: all twelve opened on Etsy, each still listed with an "add to cart" button.
-JEWELRY_CHECKED = "2026-11-12"
+# When a piece is gone for good, take its line out. WEAR_CHECKED = the last day someone opened every listing: the build nags when it's old.
+# Dec 21, 2026: all sixteen opened on Etsy. The four apparel pieces and six of the twelve jewelry pieces had an "add to cart" button.
+# Taken off that day, Etsy said "Sorry, this item is unavailable": opossum earrings (4448169054), jellyfish earrings (4448186827),
+# green stone + hex nut bracelet (4448132656), squid earrings (4446242488), rainbow fringe earrings (4441796123),
+# wavy rainbow loom bracelet (1698489768). Their photos are still in images/shop/ if one comes back.
+WEAR_CHECKED = "2026-12-21"
+
+# APPAREL: what we designed, in page order (Chad, Dec 21: the crewneck goes first). Printed or stitched to order by our print partners.
+# short = the word under its little picture on the home page, row = a shorter price for that little picture. price IS shown, so look at it on Etsy whenever you bump WEAR_CHECKED.
+# blurb + fit come from the listing copy in Same Old Samsara/Etsy Overhaul 2026-12/READY TO UPLOAD/<piece>/UPLOAD.md.
+# The mushrooms really are all from the land: the list of every clip and photo is in Merch/land shirts 2026-11/README.md ("Sources").
+APPAREL = [
+    {"name": "mushroom crewneck", "short": "crewneck", "kind": "crewneck", "id": "4621361001", "price": "$49.99", "img": "images/shop/crewneck.jpg",
+     "alt": "Chad standing in a meadow in a washed black crewneck with a big collage of mushrooms printed on the front",
+     "blurb": "Nearly every mushroom we found in our woods in 2026, cut out of our own photos and video and packed into one collage. It's printed big on the front of a heavy, washed black cotton crewneck.",
+     "fit": "Sizes S to 2XL. Chad is 6 ft tall and wears a medium."},
+    {"name": "eternal return hoodie", "short": "hoodie", "kind": "hoodie", "id": "4621366726", "price": "$59.99", "img": "images/shop/hoodie.jpg",
+     "alt": "Chad standing in a meadow in an off white hoodie with eternal return in small rust letters on the chest and a small crow on the last letter",
+     "blurb": "\"eternal return.\" in small rust typewriter letters, with our crow sitting on the last letter. It's the old idea that everything comes back around. A thick, roomy hoodie in a warm off white.",
+     "fit": "Sizes S to 2XL. Chad is 6 ft tall and wears a medium."},
+    {"name": "crow tee", "short": "crow tee", "kind": "t-shirt", "id": "4641276082", "price": "$40 to $44", "row": "from $40", "img": "images/shop/crow-tee.jpg",
+     "alt": "Chad standing in a meadow in a bone colored t-shirt with same old samsara in small rust letters and a small crow on the chest",
+     "blurb": "A small \"same old samsara.\" and our crow on the chest of a heavy cotton tee, dyed so it looks faded and broken in from day one.",
+     "fit": "Sizes S to 3XL. It's a boxy, oversized cut. Chad is 6 ft tall and wears a small, which sits like a regular fit on him."},
+    {"name": "bronze beanie", "short": "beanie", "kind": "beanie", "id": "4620285309", "price": "$40", "img": "images/shop/beanie.jpg",
+     "alt": "Chad looking down so the cuff of a bronze rib knit beanie faces the camera, with same old samsara stitched on it in cream thread",
+     "blurb": "Our name, stitched in cream on the cuff of a soft rib knit beanie. Warm without being bulky.",
+     "fit": "One size."},
+]
+
+# JEWELRY: no prices here on purpose, they change on Etsy and nobody remembers to change them here. Each piece links to its own listing.
 JEWELRY = [
-    {"name": "opossum earrings", "kind": "earrings", "id": "4448169054", "img": "images/shop/opossum.jpg",
-     "alt": "a pair of beaded opossum earrings hanging from a plant stem"},
-    {"name": "jellyfish earrings", "kind": "earrings", "id": "4448186827", "img": "images/shop/jellyfish.jpg",
-     "alt": "turquoise beaded jellyfish earrings with long wavy fringe"},
     {"name": "cream + olive fringe", "kind": "earrings", "id": "4426089724", "img": "images/shop/cream-olive.jpg",
      "alt": "long cream and olive beaded fringe earrings"},
-    {"name": "green stone + hex nut bracelet", "kind": "bracelet", "id": "4448132656", "img": "images/shop/green-stone.jpg",
-     "alt": "a bracelet of green stone beads and steel hex nuts on a wrist"},
-    {"name": "squid earrings", "kind": "earrings", "id": "4446242488", "img": "images/shop/squid.jpg",
-     "alt": "turquoise beaded squid earrings with wavy fringe on a kraft card"},
-    {"name": "rainbow fringe earrings", "kind": "earrings", "id": "4441796123", "img": "images/shop/rainbow-fringe.jpg",
-     "alt": "a long white and rainbow beaded fringe earring, worn"},
     {"name": "alien head earrings", "kind": "earrings", "id": "4446213329", "img": "images/shop/alien-head.jpg",
      "alt": "green beaded alien head earrings on a kraft card"},
     {"name": "monstera leaf huggies", "kind": "earrings", "id": "4438493438", "img": "images/shop/monstera.jpg",
@@ -112,12 +129,9 @@ JEWELRY = [
      "alt": "a small antique bronze key charm on a huggie hoop, in an open hand"},
     {"name": "cream spiral rope bracelet", "kind": "bracelet", "id": "4445038667", "img": "images/shop/cream-spiral.jpg",
      "alt": "a cream spiral rope beaded bracelet in an open hand"},
-    {"name": "wavy rainbow loom bracelet", "kind": "bracelet", "id": "1698489768", "img": "images/shop/wavy-rainbow.jpg",
-     "alt": "a black bead loom bracelet with a wavy rainbow pattern, in an open hand"},
     {"name": "matte black bracelet", "kind": "bracelet", "id": "4444516925", "img": "images/shop/matte-black.jpg",
      "alt": "a matte black seed bead bracelet with a few strands, in an open hand"},
 ]
-FEATURED = JEWELRY[:4]
 
 # file = old card image assets/<file>.jpg (and assets/<file>.pdf when free). design = folder in Patterns/ with the v2 chart.
 # one entry per pattern. everything is free since Nov 22, 2026 (moved off Etsy). etsy = the old listing number, kept for redirects + pins.
@@ -820,7 +834,7 @@ def walk_stops(base):
     free = next(p for p in PATTERNS if p.get("featured"))
     ext = lambda t, u, solid=False: f'<a class="btn{" solid" if solid else ""}" href="{u}" target="_blank" rel="noopener">{e(t)}</a>'
     loc = lambda t, u, solid=False: f'<a class="btn{" solid" if solid else ""}" href="{base}{u}">{e(t)}</a>'
-    wear = "".join(f"""<a href="{listing(p['id'])}" target="_blank" rel="noopener" title="{e(p['name'])}">{pic(base, p['img'], p['name'], 84)}</a>""" for p in FEATURED)
+    wear = "".join(f"""<a href="{listing(p['id'])}" target="_blank" rel="noopener" title="{e(p['name'])}, {e(p['price'])}, on etsy">{pic(base, p['img'], p['alt'], 84)}<span class="label wr-name">{e(p['short'])}</span><span class="label wr-price">{e(p.get('row', p['price']))}</span></a>""" for p in APPAREL)
     return [
         {"id": "films", "name": "films", "light": "morning", "side": "left", "was": "films",
          "alt": f"A print of a bedsheet strung between two poles as a movie screen in a goldenrod meadow. A camera on a tripod faces the sheet and throws a picture on it, and a {BIRD} sits on one of the poles.",
@@ -836,9 +850,9 @@ def walk_stops(base):
                   + (loc("recipes", "recipes/") if len(RECIPES) >= 3 else "")},
         {"id": "wear", "name": "wear", "light": "noon", "side": "left", "was": "wear",
          "alt": f"A print of an old apple tree in a meadow with strands of bright beads hanging from its branches, and a {BIRD} on top.",
-         "body": f"""<p>We have an Etsy shop with the jewelry we make by hand. Apparel we designed is coming soon. The earrings don't really grow on the apple tree. We checked.</p>
+         "body": f"""<p>We designed a few things to wear, and Chad makes the jewelry by hand. The mushrooms on the crewneck all grew in our woods. None of it grows on the apple tree. We checked.</p>
       <div class="wear-row">{wear}</div>""",
-         "links": loc("see the jewelry", "wear/", True) + ext("our etsy shop", SHOP) + ext("also on depop", DEPOP)},
+         "links": loc("see it all", "wear/", True) + ext("our etsy shop", SHOP)},
         {"id": "land", "name": "the land", "light": "golden hour", "side": "left", "was": "land year",
          "alt": f"A print of a river at golden hour with tall hemlocks on both banks, rocks in the water, a {BIRD} on a rock, and geese flying over.",
          "body": "<p>34 acres in Central New York. Meadow, woods and a river, and a lot of figuring out. The plan is a homestead: a food forest, fruit trees, a garden and a lot of plants.</p>",
@@ -868,7 +882,7 @@ def gate_buttons(base, variant):
     ep, first = EPISODES[0], EPISODES[-1]
     films = f"""<div class="btns hero-btns for-all"><a class="btn solid" href="{watch(first)}" target="_blank" rel="noopener">start at episode 1</a>
         <a class="btn" href="#stop-films" data-walk-play="{ep['id']}">watch the newest episode</a></div>"""
-    pins = f"""<div class="btns hero-btns for-pin"><a class="btn solid" href="{base}wear/">the jewelry</a>
+    pins = f"""<div class="btns hero-btns for-pin"><a class="btn solid" href="{base}wear/#jewelry">the jewelry</a>
         <a class="btn" href="{base}patterns/#free">free patterns</a></div>"""
     return pins.replace(" for-pin", "") if variant == "pin" else films + pins if variant == "home" else films.replace(" for-all", "")
 
@@ -1002,7 +1016,7 @@ def fieldguide_block(base):
     hello = f"""<aside class="fg-hello" id="fg-hello" hidden>
   {pic(base, US_PHOTO, US_ALT, 64)}
   <div><p>This is from our 34 acres in Central New York. We're Chad and Daniel, and we're filming all of it.</p>
-  <div class="btns"><a class="btn solid" href="{base}films/">watch the films</a><a class="btn" href="{base}wear/">see the jewelry</a><a class="btn" href="{base}about/">who we are</a></div></div>
+  <div class="btns"><a class="btn solid" href="{base}films/">watch the films</a><a class="btn" href="{base}wear/#jewelry">see the jewelry</a><a class="btn" href="{base}about/">who we are</a></div></div>
 </aside>"""
     return f"""<section class="section" id="field-guide"><div class="wrap">{section_head("the field guide", "who lives here, and what we've found")}
   <p class="lede reveal">Everything here was found on our land. We're not experts. We're learning it one walk at a time, and this guide grows as we do.</p>
@@ -1214,28 +1228,34 @@ def fieldguide_moved():
 """
 
 def wear_page():
-    """the wear stop's page: the jewelry. each piece opens its own Etsy listing.
-    no apparel is listed yet (Nov 12: a shirt is coming with the Etsy overhaul), so the page says "coming soon" and claims nothing more.
-    when it is listed: add it to JEWELRY and take the "coming soon" lines out here, in walk_stops() and in about_page()."""
+    """the wear stop's page: the apparel we designed first (photo, price, what it is, how it fits), then the jewelry Chad makes.
+    every card opens its own Etsy listing in a new tab. the whole card is one link, so the button in it is a span, not a second link."""
     base = "../"
+    apparel = "".join(f"""<a class="acard reveal" href="{listing(p['id'])}" target="_blank" rel="noopener">
+      {pic(base, p['img'], p['alt'], (350, 250))}
+      <div class="acard-text"><span class="label">{e(p['kind'])} · {e(p['price'])}</span><h3>{e(p['name'])}</h3>
+        <p>{e(p['blurb'])}</p><p class="fit">{e(p['fit'])}</p><span class="btn solid">see it on etsy</span></div></a>""" for p in APPAREL)
     cards = "".join(f"""<a class="wcard reveal" href="{listing(p['id'])}" target="_blank" rel="noopener">
       {pic(base, p['img'], p['alt'], (170, 260))}<div><h3>{e(p['name'])}</h3><span class="label">{e(p['kind'])}</span></div></a>""" for p in JEWELRY)
-    ld = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Handmade jewelry by Same Old Samsara", "url": SITE + "/wear/",
+    ld = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Apparel and handmade jewelry by Same Old Samsara", "url": SITE + "/wear/",
            "isPartOf": {"@type": "WebSite", "name": "Same Old Samsara", "url": SITE + "/"},
-           "mainEntity": {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": p["name"], "url": listing(p["id"])} for i, p in enumerate(JEWELRY)]}}]
+           "mainEntity": {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": p["name"], "url": listing(p["id"])} for i, p in enumerate(APPAREL + JEWELRY)]}}]
     body = f"""<section class="hero small"><div class="wrap hero-text">
-  <h1>wear</h1><p class="tag">jewelry made by hand. apparel coming soon.</p>
-  <p class="def">Earrings and bracelets Chad makes by hand, most of them one seed bead at a time. They live in our Etsy shop, where the prices, the sizes and the checkout are. Apparel we designed is coming soon.</p>
+  <h1>wear</h1><p class="tag">things we designed. jewelry made by hand.</p>
+  <p class="def">A few things we designed and wear ourselves, made to order, and the earrings and bracelets Chad makes by hand. All of it is sold through our Etsy shop, where the sizes and the checkout are.</p>
   <div class="btns center"><a class="btn solid" href="{SHOP}" target="_blank" rel="noopener">our etsy shop</a><a class="btn" href="{DEPOP}" target="_blank" rel="noopener">also on depop</a></div>
   {inapp_tip()}
 </div></section>
-<section class="section"><div class="wrap">{section_head("a few pieces", "tap one to see it on etsy")}
+<section class="section" id="apparel"><div class="wrap">{section_head("things we designed", "made to order. tap one to see it on etsy")}
+  <div class="agrid">{apparel}</div>
+</div></section>
+<section class="section" id="jewelry"><div class="wrap">{section_head("jewelry", "made by hand. tap one to see it on etsy")}
   <div class="wgrid">{cards}</div>
-  <div class="note reveal"><p><strong>Rather make your own?</strong> The <a href="{base}patterns/">beading patterns</a> are here too, and a few are free.</p></div>
+  <div class="note reveal"><p><strong>Rather make your own?</strong> The <a href="{base}patterns/">beading patterns</a> are here too, and every one is free.</p></div>
 </div></section>"""
-    return page("Wear: Handmade Jewelry | Same Old Samsara",
-                "Handmade beaded earrings and bracelets by Same Old Samsara. Each piece is sold through our Etsy shop. Apparel we designed is coming soon.",
-                base, "wear/", body, here="wear/", jsonld=ld, image=f"{SITE}/{JEWELRY[0]['img']}")
+    return page("Wear: Apparel + Handmade Jewelry | Same Old Samsara",
+                "A mushroom collage crewneck, a crow hoodie, a tee and a beanie we designed, plus beaded earrings and bracelets Chad makes by hand. All sold through our Etsy shop.",
+                base, "wear/", body, here="wear/", jsonld=ld, image=f"{SITE}/{APPAREL[0]['img']}")
 
 def say_hi_page():
     """the mailbox stop's page: write to us, or sign up for the newsletter."""
@@ -1286,7 +1306,7 @@ def about_page():
   <h2>what's here</h2>
   <ul>
     <li><a href="{base}films/">Films</a>: the documentary, a season a year on <a href="{YT}" target="_blank" rel="noopener">YouTube</a>.</li>
-    <li><a href="{base}wear/">Wear</a>: beaded earrings and bracelets made by hand, sold through our Etsy shop. Apparel we designed is coming soon.</li>
+    <li><a href="{base}wear/">Wear</a>: a crewneck, a hoodie, a tee and a beanie we designed, and beaded earrings and bracelets made by hand. All sold through our Etsy shop.</li>
     <li><a href="{base}patterns/">Beading patterns</a>: brick stitch and bead loom PDFs. Every one is a free download.</li>
     <li><a href="{base}bead-lab/">The bead lab</a>: a free tool to design your own brick stitch pattern.</li>
     <li><a href="{base}land/#field-guide">The field guide</a>: the animals, plants and mushrooms we've found on the land so far.</li>
@@ -1355,7 +1375,7 @@ def road_page():
         {"id": "home", "name": "home again", "where": "the gate · first light", "side": "right",      # the gate is on the left of the road: the words go right
          "alt": "A print of the truck and camper turning in at an open wooden gate at first light in spring, with a mailbox by the road and a map pin floating over the gate.",
          "body": "<p>Come spring we drive it all back. Summers we're home on 34 acres in Central New York, building a homestead and filming it. That half is called Same Old Samsara, and it starts right here at the gate.</p>",
-         "links": loc("walk the land", "", True) + loc("watch the land", "films/") + loc("jewelry", "wear/") + loc("patterns", "patterns/")},
+         "links": loc("walk the land", "", True) + loc("watch the land", "films/") + loc("jewelry", "wear/#jewelry") + loc("patterns", "patterns/")},
     ]
     still = lambda n, sid, alt, lazy=True: pic(base, f"images/road/{n}-{sid}.webp", alt, (330, 620), cls="still", lazy=lazy)
     trail = "".join(f'<li><a href="#stop-{st["id"]}" data-go="{i}"><i aria-hidden="true"></i><span>{e(st["name"])}</span></a></li>' for i, st in enumerate(stops, 1))
@@ -1557,8 +1577,8 @@ def llms_txt():
             lines.append(f"- [{p['name']}]({SITE}/patterns/{slug(p)}/): free {p['type']} pattern. {p['blurb']}")
     lines += ["", "## Tools", f"- [The field guide]({SITE}/land/#field-guide): the animals, plants and fungi found on the land so far, as a small guessing game.", f"- [The bead lab]({SITE}/bead-lab/): free in-browser brick stitch designer. Toho 11/0 colors, mirror mode, exports a word chart.", "",
               "## Recipes"] + [f"- [{r['name'].title()}]({SITE}/recipes/{r['slug']}/): {r['blurb']}" for r in RECIPES] + ["",
-              "## Wear", f"- [Wear]({SITE}/wear/): a dozen pieces of handmade jewelry with photos, each linking to its Etsy listing.",
-              f"- [Same Old Samsara on Etsy]({SHOP}): handmade beaded earrings, bracelets and necklaces. Many are made to order.", f"- [Depop]({DEPOP})", "",
+              "## Wear", f"- [Wear]({SITE}/wear/): the apparel we designed, with prices and fit, and the jewelry Chad makes by hand, with photos. Each piece links to its Etsy listing.",
+              f"- [Same Old Samsara on Etsy]({SHOP}): apparel we designed, made to order (a mushroom collage crewneck, a crow hoodie, a crow tee and a beanie with our name stitched on it), and handmade beaded earrings, bracelets and necklaces.", f"- [Depop]({DEPOP})", "",
               "## About", f"- [About]({SITE}/about/): who we are.", f"- [Say hi]({SITE}/say-hi/): how to write to us, and the newsletter.", f"- [The land]({SITE}/land/): 34 acres of meadow, woods and river in Central New York, bought in September 2026. The exact location is private.",
               f"- Winter travel channel: [Pneuma Nomads]({PN})", "",
               "## Social", f"- YouTube: {YT}", f"- Instagram: {IG}", f"- TikTok: {TT}", f"- Pinterest: {PIN}", ""]
@@ -1614,10 +1634,11 @@ def write(rel, text):
     f = ROOT / rel; f.parent.mkdir(parents=True, exist_ok=True); f.write_text(text)
 
 def check_jewelry():
-    """prices and stock live on Etsy, so the only thing that can go stale here is a piece that's gone. say so when it's been a while."""
-    age = (datetime.date.today() - datetime.date.fromisoformat(JEWELRY_CHECKED)).days
-    if age > 45:
-        print(f"!! the jewelry pieces were last checked {age} days ago ({JEWELRY_CHECKED}). open each one on Etsy, take out any that are gone, and bump JEWELRY_CHECKED.")
+    """stock lives on Etsy, and so do the apparel prices shown on the wear page. so two things can go stale here: a piece that's gone,
+    and a price that changed. say so when it's been a while."""
+    age = (datetime.date.today() - datetime.date.fromisoformat(WEAR_CHECKED)).days
+    if age > 30:
+        print(f"!! the apparel + jewelry were last checked {age} days ago ({WEAR_CHECKED}). open each one on Etsy, take out any that are gone, fix any apparel price that changed, and bump WEAR_CHECKED.")
 
 if __name__ == "__main__":
     copy_pattern_images()
@@ -1628,7 +1649,7 @@ if __name__ == "__main__":
     write("films/index.html", films_page())
     write("wear/index.html", wear_page())
     write("say-hi/index.html", say_hi_page())
-    write("jewelry/index.html", moved("Jewelry", "../wear/", "wear/"))
+    write("jewelry/index.html", moved("Jewelry", "../wear/#jewelry", "wear/"))
     write("shop/index.html", moved("Shop", "../wear/", "wear/"))
     write("contact/index.html", moved("Say Hi", "../say-hi/", "say-hi/"))
     write("make/index.html", make_page())
