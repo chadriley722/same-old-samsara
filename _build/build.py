@@ -61,6 +61,8 @@ ROAD_LATEST = {"id": "NMxLh7pHhDY", "title": "salem in october.", "place": "Sale
 
 # newest first. a new episode = one dict here + its thumbnail at images/epN-name.jpg (1280x720). date = the day it went live.
 EPISODES = [
+    {"id": "1bBJ6ABeYgc", "title": "we bought raw land to build a homestead. our first season living off grid.", "label": "season 1 · episode 11", "len": "34:33", "date": "2026-12-20",
+     "img": "images/ep11-first-season.jpg", "blurb": "The season 1 finale. Our whole first season out here, from the spring that was gone three days after we found it to the mud that kept the RV for the winter. Then Chad hikes down to the river for the trail cam cards, goes through the 2027 list and walks through an idea for turning the old shed into a little camp. The very next day it snows."},
     {"id": "9aohs9HeK98", "title": "our first snow off grid. the rv is still stuck.", "label": "season 1 · episode 7", "len": "25:24", "date": "2026-11-25",
      "img": "images/ep7-still-stuck.jpg", "blurb": "The RV is still stuck in the mud, and overnight the rain turns to snow. We stay at Chad's mom's and drive back to check on it, try a leaf blower on the ruts and throw out a tray of acorns that waited too long. Then we pull the cards from the trail cams and watch them on the couch. Deer, a coyote and one big cat."},
     {"id": "JIMyqwNDwpg", "title": "we tried to leave. our truck sank in the mud.", "label": "season 1 · episode 6", "len": "23:41", "date": "2026-11-21",
