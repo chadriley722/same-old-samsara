@@ -379,6 +379,83 @@ export function coffee() {
   }
   return g;
 }
+/* ---------- the stand ----------
+   A small stand we knocked together from posts and planks, with what we sell on it: the crewneck, the hoodie and the crow tee
+   on a rail, the beanie and a rack of earrings on the counter. It faces +z. The same pieces dress our tent at the market on
+   /road (road/shapes.js).
+   STAND: where each thing is, for the tap spots, the sign's words and the bird (its own units, from its middle on the ground).
+   The five things are named as build.py names them (each piece's "stand" in APPAREL, and "jewelry"). */
+export const STAND = { crew: [-0.88, 1.5, -0.1], hoodie: [0, 1.5, -0.1], tee: [0.88, 1.54, -0.1], beanie: [-0.72, 1.2, 0.36], jewelry: [0.62, 1.32, 0.34], sign: [-0.12, 3.02, 0.7], roof: [1.2, 2.64, 0.66] };
+/* where you tap for each thing. the three on the rail are tapped high on the chest and the two on the counter low, so on a phone no spot sits on another */
+export const STAND_TAP = { crew: [-0.88, 1.68, -0.1], hoodie: [0, 1.52, -0.1], tee: [0.88, 1.68, -0.1], beanie: [-0.72, 1.2, 0.36], jewelry: [0.62, 1.2, 0.34] };
+export const SIGN = [1.46, 0.4];         // the sign board: how wide, how tall
+/** one piece on a hanger, hanging from y. flat, like a paper cut out. kind: "crew" (washed black, the mushroom collage big on the
+    front), "hoodie" (off white, a hood and a pocket, the small rust words on the chest) or "tee" (bone, short sleeves, the same small print) */
+export function garment(kind, part = 1) {
+  const long = kind !== "tee", ink = kind === "crew" ? INK.RAVEN : kind === "hoodie" ? INK.CREAM : INK.WHITE;
+  const g = new Geo(), cloth = P(ink, STYLE.CLOTH), dark = P(INK.PEPPER, STYLE.PLAIN);
+  g.add(plane(0.46, 0.62, cloth, part), { pos: [0, -0.4, 0] });
+  for (const s of [1, -1]) g.add(plane(long ? 0.56 : 0.25, long ? 0.16 : 0.19, cloth, part), { pos: [s * (long ? 0.36 : 0.27), long ? -0.33 : -0.19, -0.004], roll: s * (long ? -1.18 : -0.55) });
+  const dab = (x, y, w, h, c) => g.add(plane(w, h, P(c, STYLE.PLAIN), part + 2), { pos: [x, y, 0.008] });
+  if (kind === "hoodie") {
+    g.add(plane(0.3, 0.17, cloth, part + 1), { pos: [0, -0.115, 0.004] });                                                  // the hood, folded down over the shoulders
+    g.add(plane(0.27, 0.13, cloth, part + 1), { pos: [0, -0.6, 0.004] });                                                   // the front pocket
+    for (const s of [1, -1]) g.add(tube([s * 0.035, -0.2, 0.008], [s * 0.045, -0.31, 0.008], 0.006, 0.006, 3, dark, part + 3, false));   // the two strings
+  } else g.add(plane(0.2, 0.05, P(kind === "crew" ? INK.WOOD : INK.BARK_PALE, STYLE.PLAIN), part + 1), { pos: [0, -0.1, 0.004] });       // the collar
+  if (kind === "crew") {             // the collage: a big block of small bright shapes
+    dab(0, -0.4, 0.3, 0.32, INK.GOLD); dab(-0.07, -0.34, 0.11, 0.13, INK.RUST); dab(0.07, -0.45, 0.1, 0.11, INK.MOSS); dab(0.05, -0.3, 0.08, 0.06, INK.CREAM);
+    dab(-0.07, -0.49, 0.09, 0.07, INK.EMBER); dab(0.09, -0.36, 0.05, 0.05, INK.BEAD5);
+  } else {                           // a short line of rust letters, and the crow on the last one
+    const y = kind === "hoodie" ? -0.37 : -0.3;
+    dab(-0.01, y, 0.17, 0.024, INK.RUST); dab(0.085, y + 0.03, 0.04, 0.036, INK.RAVEN);
+  }
+  g.add(tube([-0.2, -0.085, 0], [0, 0, 0], 0.008, 0.008, 3, dark, part + 3, false)); g.add(tube([0.2, -0.085, 0], [0, 0, 0], 0.008, 0.008, 3, dark, part + 3, false));   // the hanger
+  g.add(tube([0, 0, 0], [0, 0.07, 0], 0.006, 0.006, 3, dark, part + 3, false));
+  return g;
+}
+/** what goes on a counter: the beanie on a block, and a little rack of earrings. each sits at the origin. */
+export function beanie() {
+  const g = new Geo();
+  g.add(box(0.2, 0.16, 0.2, P(INK.WOOD, STYLE.PLANK), 1), { pos: [0, 0.08, 0] });
+  g.add(blob(0.13, 0.13, 0.13, 1, P(INK.LEAF_GOLD, STYLE.CLOTH), 2), { pos: [0, 0.27, 0] });
+  g.add(cyl(0.135, 0.135, 0.085, 10, P(INK.LEAF_GOLD, STYLE.CLOTH), 3, false), { pos: [0, 0.17, 0] });                          // the cuff
+  g.add(plane(0.13, 0.03, P(INK.CREAM, STYLE.PLAIN, 0, 0.3), 4), { pos: [0, 0.213, 0.137] });                             // the stitched name
+  return g;
+}
+export function earringRack() {
+  const g = new Geo(), wood = P(INK.WOOD, STYLE.PLANK), inks = [INK.BEAD0, INK.BEAD1, INK.BEAD2, INK.BEAD3, INK.BEAD4, INK.BEAD5];
+  g.add(box(0.5, 0.03, 0.14, wood, 1), { pos: [0, 0.015, 0] });
+  for (const x of [-0.22, 0.22]) g.add(box(0.025, 0.42, 0.025, wood, 1), { pos: [x, 0.22, 0] });
+  for (const y of [0.42, 0.27]) g.add(tube([-0.22, y, 0], [0.22, y, 0], 0.008, 0.008, 4, wood, 2, false));
+  let k = 0;
+  for (const y of [0.42, 0.27]) for (let i = 0; i < 5; i++) { const x = -0.17 + i * 0.085;
+    for (let b = 0; b < 3; b++) g.add(blob(0.017, 0.02, 0.012, 0, P(inks[(k + b) % 6], STYLE.PLAIN, 0, 0.6), 3 + ((k + b) % 4)), { pos: [x, y - 0.035 - b * 0.036, 0.012] });
+    k++; }
+  return g;
+}
+export function stand() {
+  const g = new Geo(), wood = P(INK.WOOD, STYLE.PLANK), dark = P(INK.BARK, STYLE.PLANK);
+  for (const [x, z, h] of [[-1.3, 0.55, 2.5], [1.3, 0.55, 2.5], [-1.3, -0.55, 2.12], [1.3, -0.55, 2.12]]) g.add(box(0.09, h, 0.09, wood, 1), { pos: [x, h / 2, z] });
+  // the roof: boards that shed to the back, each a little apart
+  const slope = Math.atan2(2.5 - 2.12, 1.1);
+  for (let k = 0; k < 7; k++) g.add(box(0.44, 0.035, 1.62, k % 2 ? wood : dark, 2 + (k % 3)), { pos: [-1.38 + k * 0.46, 2.34, 0], pitch: -slope, roll: (k % 3 - 1) * 0.012 });
+  g.add(box(2.9, 0.06, 0.12, dark, 4), { pos: [0, STAND.roof[1] - 0.03, STAND.roof[2]] });                                  // a flat board along the roof's front edge. the crow stands on it
+  g.add(box(2.72, 0.06, 0.82, wood, 5), { pos: [0, 0.95, 0.28] });                                                          // the counter
+  for (let k = 0; k < 3; k++) g.add(box(2.66, 0.22, 0.03, k % 2 ? dark : wood, 2 + k), { pos: [0, 0.2 + k * 0.26, 0.66], roll: (k - 1) * 0.008 });   // its front
+  for (let k = 0; k < 4; k++) g.add(box(2.62, 0.2, 0.03, k % 2 ? wood : dark, 2 + (k % 3)), { pos: [0, 1.14 + k * 0.25, -0.5] });                  // the back wall
+  g.add(tube([-1.3, 2.0, -0.1], [1.3, 2.0, -0.1], 0.018, 0.018, 5, dark, 6));                                              // the rail
+  // on the rail, left to right: the mushroom crewneck, the eternal return hoodie, the crow tee
+  for (const k of ["crew", "hoodie", "tee"]) g.add(garment(k, 7), { pos: [STAND[k][0], 1.92, -0.1], scale: 1.15 });
+  g.add(beanie(), { pos: [STAND.beanie[0], 0.98, STAND.beanie[2]], yaw: 0.25 });
+  g.add(earringRack(), { pos: [STAND.jewelry[0], 0.98, STAND.jewelry[2]], yaw: -0.2 });
+  // the sign: a pale board in a dark frame, up on two short posts so it stands clear of the roof with the tree behind it.
+  // the page lays its words over the board (walk/walk.js, world.sign), so they are real letters at any size
+  for (const x of [-0.5, 0.5]) g.add(box(0.06, 0.5, 0.05, wood, 1), { pos: [STAND.sign[0] + x, STAND.roof[1] + 0.2, STAND.sign[2] - 0.07] });
+  g.add(box(SIGN[0], SIGN[1], 0.035, P(INK.CREAM, STYLE.PLAIN, 0, 0.35), 5), { pos: [STAND.sign[0], STAND.sign[1], STAND.sign[2] - 0.02] });
+  g.add(box(SIGN[0] + 0.08, SIGN[1] + 0.08, 0.02, P(INK.PEPPER, STYLE.PLAIN), 6), { pos: [STAND.sign[0], STAND.sign[1], STAND.sign[2] - 0.045] });
+  return g;
+}
+
 /** the old apple tree. low, wide, nobody prunes it. */
 export function appleTree() {
   const g = new Geo(), bark = P(INK.BARK, STYLE.BARK), leaf = P(INK.LEAF, STYLE.CANOPY), r = rng(31);
@@ -695,7 +772,7 @@ export const BIRDS = {
   // most of the others a few cm inside the thing. the crow is small enough to show it, so its feet are set on the surface
   // itself (measured with tools/perchgap.js in the notes folder). the raven has no perchDrop: it sits exactly where it always did.
   crow: { torso: crowTorso, folded: crowFolded, legs: ravenLegs, head: crowHead, jaw: crowJaw, tail: crowTail, arm: ravenArm, hand: crowHand, size: 1.2, headSize: 1,
-          perchDrop: [-0.057, 0, 0.004, -0.069, 0.23, -0.126, 0, 0, 0],
+          perchDrop: [-0.057, 0, 0.004, 0, 0.23, -0.126, 0, 0, 0],
           // the crow's feet go where its perch point is (the raven's body does, 4 cm behind its feet). footBack is that 4 cm, in the
           // bird's own units. on the screen's pole, the chair's rail and the mailbox the crow has its own spot, facing and stance:
           // see "the crow's own perches" in walk/world.js

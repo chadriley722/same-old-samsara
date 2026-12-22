@@ -404,6 +404,24 @@ h3.mini { font-size: 22px; margin: 22px 0 10px; }
 .newhere { margin-top: 16px; }
 .newhere a { color: var(--accent); white-space: nowrap; }
 /* the hello strip: js/fieldguide.js sets it under the card someone arrived on from a pin */
+/* ---------- the stand (the wear stop on the walk): the card a thing on it opens. js/stand.js fills it ---------- */
+.stand-card { width: min(430px, calc(100vw - 28px)); max-height: calc(100vh - 28px); max-height: calc(100dvh - 28px); padding: 0; border: 1px solid var(--pepper); border-radius: 6px;
+  background: var(--card); color: var(--ink); box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .55); overflow: auto; overscroll-behavior: contain; }
+.stand-card::backdrop { background: rgba(46, 45, 28, .5); }
+.stand-card > img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; background: var(--bg2); }
+@media (max-height: 760px) { .stand-card > img { aspect-ratio: 4 / 3; object-position: 50% 30%; } }      /* a short screen: less photo, so the button is on it without scrolling */
+.stand-in { padding: 14px 18px 18px; }
+.stand-in h3 { font-size: 26px; line-height: 1.15; margin: 2px 0 6px; }
+.stand-in p { font-size: 15.5px; line-height: 1.5; margin: 0 0 8px; }
+.stand-in .label { color: var(--accent); margin: 0; }
+.stand-in .fit { color: var(--ink-soft); font-size: 14.5px; }
+.stand-in .btns { margin-top: 14px; align-items: center; }
+.stand-in [hidden] { display: none; }
+.stand-x { position: absolute; top: 8px; right: 8px; font: 13px var(--label); padding: 6px 11px; border-radius: 999px; border: 1px solid var(--rule); background: var(--card); color: var(--ink); cursor: pointer; }
+/* the words on the stand's sign board, laid over the picture where the board is (walk/walk.js sizes and places them) */
+.stand-sign { position: absolute; left: 0; top: 0; z-index: 2; margin: 0; font-family: var(--display); font-weight: 600; color: #2e2d2b; white-space: nowrap; pointer-events: none; line-height: 1; }
+.stand-sign[hidden] { display: none; }
+
 /* the land page: links to its parts, the field guide's row of buttons, and links from the map and the wheel into the cards */
 .jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 22px; }
 .jump a { font: 13.5px var(--label); padding: 7px 13px; border: 1px solid var(--rule); border-radius: 999px; color: var(--ink); text-decoration: none; }

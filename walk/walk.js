@@ -85,7 +85,7 @@ async function start() {
   let anchors = [0], narrow = false;
   function measure() {
     const vh = window.innerHeight;
-    narrow = window.innerWidth < 761;
+    narrow = window.innerWidth < 761 || window.innerWidth / vh < 0.8;        // a tablet held upright counts: the world slides its picture up the same way there (walk/world.js, narrow)
     anchors = stops.map((el, i) => {
       if (i === 0) return 0;
       const r = el.querySelector(".card").getBoundingClientRect();
@@ -139,11 +139,16 @@ async function start() {
     clearTimeout(sayTimer); sayTimer = setTimeout(() => sayEl.classList.remove("on"), 3600);
     wake();
   }
-  const HOT = scene.hot ? scene.hot({ world, say, flash, u: () => uS }) : [
+  // the things on the stand (the wear stop here, our tent at the market on /road). the page lists them (build.py stand_card), the
+  // world says where each one is (world.hot["stand-<id>"]), and a tap opens its card (js/stand.js)
+  const standData = document.getElementById("stand-data"), STAND = standData ? JSON.parse(standData.textContent) : [];
+  const standHot = (stop, range) => STAND.map((t) => (
+    { id: "stand-" + t.id, label: t.name, range, when: () => Math.abs(uS - stop) < 0.55, act: () => { if (window.SOS_STAND) window.SOS_STAND.open(t.id); } }));
+  const HOT = scene.hot ? scene.hot({ world, say, flash, u: () => uS, stand: standHot }) : [
     { id: "raven", label: "the " + BIRD, range: 60, when: () => true, act: () => { world.ravenHop = 1; say(RAVEN[clamp(Math.round(uS), 0, RAVEN.length - 1)], "raven"); if (sound && soundOn) sound.caw(BIRD); } },
     { id: "fire", label: "poke the fire", range: 30, when: () => world.fire > 0.3, act: () => { world.fireKick = 0.9; say("sparks.", "fire"); } },
     { id: "coffee", label: "the coffee pot", range: 24, when: () => Math.abs(uS - 6) < 0.6, act: () => say("same old cycle. water, fire, coffee.", "coffee") },
-    { id: "apple", label: "shake the apple tree", range: 26, when: () => Math.abs(uS - 3) < 0.7, act: () => { world.beadKick = 1; say("they don't fall off. we tried.", "apple"); } },
+    ...standHot(3, 26),
     { id: "cam", label: "the trail cam", range: 22, when: () => Math.abs(uS - 5) < 0.6, act: () => { flash(); say("the trail cam got you. now you're in the field guide.", "cam"); } },
     { id: "mailbox", label: "the mailbox", range: 16, when: () => Math.abs(uS - 7) < 0.7, act: () => say("flag's up. that means there's mail going out.", "mailbox") },
   ];
@@ -154,7 +159,13 @@ async function start() {
   });
   const flashEl = document.createElement("div"); flashEl.className = "walk-flash"; view.appendChild(flashEl);
   function flash() { flashEl.classList.remove("go"); void flashEl.offsetWidth; flashEl.classList.add("go"); }
+  // the words on a sign board in the picture (the stand, the tent's banner): laid over it, sized to the board
+  const signEl = document.createElement("p"); signEl.className = "stand-sign"; signEl.hidden = true; signEl.setAttribute("aria-hidden", "true"); hotBox.appendChild(signEl);
   function placeHot() {
+    const sg = world.sign, sp = sg && world.hot["stand-sign"] && Math.abs(uS - sg.stop) < 0.75 ? world.project(world.hot["stand-sign"], 60) : null;
+    if (signEl.hidden === !!sp) signEl.hidden = !sp;
+    if (sp) { const px = (sg.width / sp[2]) * (world.cssH / (2 * world.cam.tanV)); if (signEl.textContent !== sg.text) signEl.textContent = sg.text;
+      signEl.style.fontSize = (px / sg.chars).toFixed(1) + "px"; signEl.style.transform = `translate(${sp[0].toFixed(1)}px, ${sp[1].toFixed(1)}px) translate(-50%, -50%)`; }
     for (const h of HOT) {
       const p = world.hot[h.id] && h.when() ? world.project(world.hot[h.id], -10) : null;
       const on = !!p && p[2] < h.range && p[1] > 70;

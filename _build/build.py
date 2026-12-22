@@ -95,23 +95,24 @@ EPISODES = [
 WEAR_CHECKED = "2026-12-21"
 
 # APPAREL: what we designed, in page order (Chad, Dec 21: the crewneck goes first). Printed or stitched to order by our print partners.
+# stand = its spot on the stand in the walk and in the market tent on /road (walk/mesh.js STAND, road/shapes.js MARKET). keep the four words as they are.
 # short = the word under its little picture on the home page, row = a shorter price for that little picture. price IS shown, so look at it on Etsy whenever you bump WEAR_CHECKED.
 # blurb + fit come from the listing copy in Same Old Samsara/Etsy Overhaul 2026-12/READY TO UPLOAD/<piece>/UPLOAD.md.
 # The mushrooms really are all from the land: the list of every clip and photo is in Merch/land shirts 2026-11/README.md ("Sources").
 APPAREL = [
-    {"name": "mushroom crewneck", "short": "crewneck", "kind": "crewneck", "id": "4621361001", "price": "$49.99", "img": "images/shop/crewneck.jpg",
+    {"name": "mushroom crewneck", "stand": "crew", "short": "crewneck", "kind": "crewneck", "id": "4621361001", "price": "$49.99", "img": "images/shop/crewneck.jpg",
      "alt": "Chad standing in a meadow in a washed black crewneck with a big collage of mushrooms printed on the front",
      "blurb": "Nearly every mushroom we found in our woods in 2026, cut out of our own photos and video and packed into one collage. It's printed big on the front of a heavy, washed black cotton crewneck.",
      "fit": "Sizes S to 2XL. Chad is 6 ft tall and wears a medium."},
-    {"name": "eternal return hoodie", "short": "hoodie", "kind": "hoodie", "id": "4621366726", "price": "$59.99", "img": "images/shop/hoodie.jpg",
+    {"name": "eternal return hoodie", "stand": "hoodie", "short": "hoodie", "kind": "hoodie", "id": "4621366726", "price": "$59.99", "img": "images/shop/hoodie.jpg",
      "alt": "Chad standing in a meadow in an off white hoodie with eternal return in small rust letters on the chest and a small crow on the last letter",
      "blurb": "\"eternal return.\" in small rust typewriter letters, with our crow sitting on the last letter. It's the old idea that everything comes back around. A thick, roomy hoodie in a warm off white.",
      "fit": "Sizes S to 2XL. Chad is 6 ft tall and wears a medium."},
-    {"name": "crow tee", "short": "crow tee", "kind": "t-shirt", "id": "4641276082", "price": "$40 to $44", "row": "from $40", "img": "images/shop/crow-tee.jpg",
+    {"name": "crow tee", "stand": "tee", "short": "crow tee", "kind": "t-shirt", "id": "4641276082", "price": "$40 to $44", "row": "from $40", "img": "images/shop/crow-tee.jpg",
      "alt": "Chad standing in a meadow in a bone colored t-shirt with same old samsara in small rust letters and a small crow on the chest",
      "blurb": "A small \"same old samsara.\" and our crow on the chest of a heavy cotton tee, dyed so it looks faded and broken in from day one.",
      "fit": "Sizes S to 3XL. It's a boxy, oversized cut. Chad is 6 ft tall and wears a small, which sits like a regular fit on him."},
-    {"name": "bronze beanie", "short": "beanie", "kind": "beanie", "id": "4620285309", "price": "$40", "img": "images/shop/beanie.jpg",
+    {"name": "bronze beanie", "stand": "beanie", "short": "beanie", "kind": "beanie", "id": "4620285309", "price": "$40", "img": "images/shop/beanie.jpg",
      "alt": "Chad looking down so the cuff of a bronze rib knit beanie faces the camera, with same old samsara stitched on it in cream thread",
      "blurb": "Our name, stitched in cream on the cuff of a soft rib knit beanie. Warm without being bulky.",
      "fit": "One size."},
@@ -820,6 +821,43 @@ def hi_button(base, text="email us", solid=True):
     """the say hi button. with scripts off it goes to the say hi page, which says how else to reach us."""
     return f'<a class="btn{" solid" if solid else ""}" href="{base}say-hi/" data-hi="{HI}">{e(text)}</a>'
 
+# ---------------- the stand: the wear stop on the walk, and our tent at the market on /road ----------------
+# There is one list of what we sell: APPAREL and JEWELRY, up top. The wear page shows all of it. The stand and the tent show the four
+# pieces of APPAREL (each hangs or sits at its "stand" spot in the 3D picture) and a rack of earrings, which stands for the jewelry.
+STAND_JEWELRY = "Earrings and bracelets Chad makes by hand, most of them one seed bead at a time. Every piece has its own listing on Etsy."
+
+def stand_things(base):
+    """everything on the stand, left to right: the four pieces of APPAREL, then the jewelry. out = its button leaves the site (Etsy, a new tab)."""
+    things = [{"id": p["stand"], "name": p["name"], "short": p["short"], "label": f"{p['kind']} · {p['price']}", "row": p.get("row", p["price"]),
+               "blurb": p["blurb"], "fit": p["fit"], "img": p["img"], "alt": p["alt"], "href": listing(p["id"]), "button": "see it on etsy", "out": True} for p in APPAREL]
+    j = JEWELRY[0]
+    things.append({"id": "jewelry", "name": "handmade jewelry", "short": "jewelry", "label": "earrings + bracelets", "row": "by hand",
+                   "blurb": STAND_JEWELRY, "fit": "", "img": j["img"], "alt": j["alt"], "href": base + "wear/#jewelry", "button": "see the jewelry", "out": False,
+                   "more": ["our etsy shop", SHOP]})
+    return things
+
+def stand_tiles(base):
+    """the things on the stand as a row of little pictures. with scripts on, each opens that thing's card (js/stand.js). with scripts off
+    each is a plain link to where the card's button goes. it is also the way in for anyone who can't tap the things in the 3D picture."""
+    return '<div class="wear-row stand-row">' + "".join(
+        f'''<a href="{t['href']}" data-stand="{t['id']}"{' target="_blank" rel="noopener"' if t['out'] else ''} title="{e(t['name'])}">'''
+        f'''{pic(base, t['img'], t['alt'], 84)}<span class="label wr-name">{e(t['short'])}</span><span class="label wr-price">{e(t['row'])}</span></a>''' for t in stand_things(base)) + "</div>"
+
+def stand_card(base):
+    """the card a thing on the stand opens, empty, and the list js/stand.js fills it from. once a page (the home page and /road)."""
+    things = [{"id": t["id"], "name": t["name"], "label": t["label"], "blurb": t["blurb"], "fit": t["fit"], "alt": t["alt"],
+               "src": base + variant(t["img"], 720, (1, 1)), "set": ", ".join(f"{base}{variant(t['img'], w, (1, 1))} {w}w" for w in (480, 720) if w <= image_size(t["img"])[0]),
+               "href": t["href"], "button": t["button"], "out": t["out"], "more": t.get("more")} for t in stand_things(base)]
+    data = json.dumps(things).replace("</", "<" + chr(92) + "/")       # safe inside a script tag
+    return f"""<dialog class="stand-card" id="stand-card" aria-labelledby="stand-name">
+  <button type="button" class="stand-x">close</button>
+  <img id="stand-photo" alt="" width="720" height="720">
+  <div class="stand-in"><p class="label" id="stand-label"></p><h3 id="stand-name"></h3><p id="stand-blurb"></p><p class="fit" id="stand-fit"></p>
+  <div class="btns"><a class="btn solid" id="stand-buy"></a><a class="btn" id="stand-more" target="_blank" rel="noopener" hidden></a></div></div>
+</dialog>
+<script type="application/json" id="stand-data">{data}</script>
+<script src="{base}js/stand.js?v={ver("js/stand.js")}" defer></script>"""
+
 def coffee_line():
     """buy us a coffee, the Same Old Samsara way (Chad, Nov 16: like the gas pump stop on /road, in this site's own look).
     in the walk there is a pot and two mugs on a stump by the fire (walk/mesh.js coffee()), and this line sits under that
@@ -834,7 +872,6 @@ def walk_stops(base):
     free = next(p for p in PATTERNS if p.get("featured"))
     ext = lambda t, u, solid=False: f'<a class="btn{" solid" if solid else ""}" href="{u}" target="_blank" rel="noopener">{e(t)}</a>'
     loc = lambda t, u, solid=False: f'<a class="btn{" solid" if solid else ""}" href="{base}{u}">{e(t)}</a>'
-    wear = "".join(f"""<a href="{listing(p['id'])}" target="_blank" rel="noopener" title="{e(p['name'])}, {e(p['price'])}, on etsy">{pic(base, p['img'], p['alt'], 84)}<span class="label wr-name">{e(p['short'])}</span><span class="label wr-price">{e(p.get('row', p['price']))}</span></a>""" for p in APPAREL)
     return [
         {"id": "films", "name": "films", "light": "morning", "side": "left", "was": "films",
          "alt": f"A print of a bedsheet strung between two poles as a movie screen in a goldenrod meadow. A camera on a tripod faces the sheet and throws a picture on it, and a {BIRD} sits on one of the poles.",
@@ -849,9 +886,9 @@ def walk_stops(base):
          "links": loc("see what we make", "make/", True) + loc(f"free pattern: {free['name']}", f"patterns/{slug(free)}/") + loc("design your own", "bead-lab/")
                   + (loc("recipes", "recipes/") if len(RECIPES) >= 3 else "")},
         {"id": "wear", "name": "wear", "light": "noon", "side": "left", "was": "wear",
-         "alt": f"A print of an old apple tree in a meadow with strands of bright beads hanging from its branches, and a {BIRD} on top.",
-         "body": f"""<p>We designed a few things to wear, and Chad makes the jewelry by hand. The mushrooms on the crewneck all grew in our woods. None of it grows on the apple tree. We checked.</p>
-      <div class="wear-row">{wear}</div>""",
+         "alt": f"A print of a small wooden stand under an old apple tree. A crewneck, a hoodie and a tee hang on a rail, a beanie and a rack of earrings sit on the counter, and a {BIRD} stands on the roof.",
+         "body": f"""<p>We knocked a stand together under the old apple tree. It holds a few things we designed, and the jewelry Chad makes by hand. Tap one to look closer.</p>
+      {stand_tiles(base)}""",
          "links": loc("see it all", "wear/", True) + ext("our etsy shop", SHOP)},
         {"id": "land", "name": "the land", "light": "golden hour", "side": "left", "was": "land year",
          "alt": f"A print of a river at golden hour with tall hemlocks on both banks, rocks in the water, a {BIRD} on a rock, and geese flying over.",
@@ -989,7 +1026,7 @@ def home(variant="home"):
     what used to come after the walk lives on its own page now: every episode on /films, the photos, today on the land and the wheel
     of the year on /land. (the make, jewelry and follow sections before that are stops on the walk, and pages in the menu.)"""
     base = "" if variant == "home" else "../"
-    body = walk_block(base, variant)
+    body = walk_block(base, variant) + stand_card(base)
     path = "" if variant == "home" else f"{variant}/"
     return page("Same Old Samsara | Films From the Land, Handmade Jewelry, Beading Patterns",
                 "Same Old Samsara: a documentary about building a homestead on 34 acres in Central New York, handmade beaded jewelry, and brick stitch and bead loom patterns.",
@@ -1361,6 +1398,11 @@ def road_page():
          "body": f"""<p>Four signs, four ways to come along. The long videos go up on YouTube first.</p>
         <div class="links">{rows}</div>""",
          "links": ""},
+        {"id": "market", "name": "the market", "where": "a roadside market · afternoon", "side": "left",
+         "alt": "A print of the truck and camper pulled off at a small roadside market: three pop up tents in a gravel lot. The middle one has a Same Old Samsara banner, a crewneck, a hoodie and a tee on a rail, and a beanie and a rack of earrings on the table.",
+         "body": f"""<p>Pull over, there's a market. The middle tent is ours, with the things we make back home. Tap one to look closer.</p>
+        {stand_tiles(base)}""",
+         "links": loc("see it all", "wear/", True) + ext("our etsy shop", SHOP)},
         {"id": "gas", "name": "gas", "where": "last gas · afternoon", "side": "left",
          "alt": "A print of the truck and camper pulled in at an old red gas pump with a lit globe, under a giant coffee cup on a pole, with the afternoon sun behind them.",
          "body": "<p>The truck runs on gas. We run on coffee. If the videos are worth a cup to you, here's the jar.</p>",
@@ -1478,6 +1520,7 @@ def road_page():
   (function step(){{ if (i >= t.length) return; el.textContent += t[i++]; setTimeout(step, (1000/14) * (0.7 + Math.random()*0.6)); }})();
 }})();
 </script>
+{stand_card(base)}
 <script type="module" src="{base}walk/walk.js?v={ver('walk/walk.js')}"></script>
 </body>
 </html>

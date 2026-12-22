@@ -102,31 +102,33 @@ const DRIVE = [
          fogCol: hex("#cfd8d8"), fogD: 0.0021, fogLow: 1.5, fogMax: 0.74, haze: hex("#bfcbd0"), cloud: 0.55, wind: 0.5 }),
   // 2: midday on the pine flats
   K(2, {}),
-  // 3: the long light of the afternoon, the sun coming round to your right
-  K(3, { sunAz: 54, sunEl: 17, lightAz: 54, lightEl: 17, shadow: 0.85, w: [0.3, 0, 0.7, 0, 0, 0], paper: hex("#fdebc8"),
+  // 3: the market, early in the afternoon. the sun has just started round to your right
+  K(3, { sunAz: 22, sunEl: 40, lightAz: 22, lightEl: 40, w: [0.82, 0, 0.18, 0, 0, 0], sunCol: hex("#dea84c"), wind: 0.5 }),
+  // 4: the long light of the afternoon, the sun coming round to your right
+  K(4, { sunAz: 54, sunEl: 17, lightAz: 54, lightEl: 17, shadow: 0.85, w: [0.3, 0, 0.7, 0, 0, 0], paper: hex("#fdebc8"),
          band: [...hex("#e6a45c"), 0.9], band2: [...hex("#f2cf94"), 0.8], sunCol: hex("#dc9a40"), sunSize: 2.8,
          fogCol: hex("#f0d9ac"), fogD: 0.0018, fogLow: 2, fogMax: 0.68, haze: hex("#dcc08f"),
          cloudShade: hex("#d19a62"), cloudLit: hex("#fff2d2"), rule: 0.2, glitter: 0.5, wind: 0.45 }),
-  // 4: the far end of the road. the sun going down into the water
-  K(4, { sunAz: 43, sunEl: 2.6, lightAz: 58, lightEl: 9, shadow: 0.5, w: [0, 0, 0.72, 0.28, 0, 0], paper: hex("#f3d7a8"),
+  // 5: the far end of the road. the sun going down into the water
+  K(5, { sunAz: 43, sunEl: 2.6, lightAz: 58, lightEl: 9, shadow: 0.5, w: [0, 0, 0.72, 0.28, 0, 0], paper: hex("#f3d7a8"),
          key: hex("#45413d"), keyAmt: 0.82, hatch: 0.7,
          band: [...hex("#c96a4a"), 1], band2: [...hex("#e3a85a"), 0.95], sunCol: hex("#d8744a"), sunSize: 3.4,
          fogCol: hex("#dcb98a"), fogD: 0.0026, fogLow: 2, fogMax: 0.7, haze: hex("#b3908a"),
          cloud: 0.5, cloudShade: hex("#a5708a"), cloudLit: hex("#f8dcae"), rule: 0.14, lamp: 0.55, glitter: 1, stars: 0.1, wind: 0.35 }),
-  // the way home (4 to 5). dusk while the rig turns round, then north through the night with the lights on
-  K(4.14, { sunAz: 47, sunEl: -5, lightAz: 60, lightEl: 12, shadow: 0, w: [0, 0, 0.1, 0.9, 0, 0], paper: hex("#a48a86"), key: hex("#3f3b39"), keyAmt: 0.6, hatch: 0.4,
+  // the way home (5 to 6). dusk while the rig turns round, then north through the night with the lights on
+  K(5.14, { sunAz: 47, sunEl: -5, lightAz: 60, lightEl: 12, shadow: 0, w: [0, 0, 0.1, 0.9, 0, 0], paper: hex("#a48a86"), key: hex("#3f3b39"), keyAmt: 0.6, hatch: 0.4,
             band: [...hex("#b0604a"), 1], band2: [...hex("#8f6e7e"), 0.9], sunSize: 0,
             fogCol: hex("#8f7b78"), fogD: 0.003, fogLow: 2, fogMax: 0.78, haze: hex("#6f5f66"),
             cloud: 0.45, cloudShade: hex("#6f5a6e"), cloudLit: hex("#c79a86"), rule: 0.1, lamp: 0.9, glitter: 0.3, stars: 0.35, moon: 0.4, wind: 0.3 }),
-  K(4.3, NIGHT),
-  K(4.68, NIGHT),
+  K(5.3, NIGHT),
+  K(5.68, NIGHT),
   // the hour before the sun
-  K(4.86, { sunAz: -76, sunEl: -6, lightAz: -70, lightEl: 14, shadow: 0, w: [0, 0.2, 0, 0.3, 0.3, 0.2], paper: hex("#8f8a7c"), key: hex("#8a857a"), keyAmt: 0.32, hatch: 0.18,
+  K(5.86, { sunAz: -76, sunEl: -6, lightAz: -70, lightEl: 14, shadow: 0, w: [0, 0.2, 0, 0.3, 0.3, 0.2], paper: hex("#8f8a7c"), key: hex("#8a857a"), keyAmt: 0.32, hatch: 0.18,
             band: [...hex("#c98a6a"), 0.95], band2: [...hex("#b9a58c"), 0.85], sunSize: 0,
             fogCol: hex("#908b7e"), fogD: 0.0034, fogLow: 4, fogMax: 0.85, haze: hex("#6e6a62"),
             cloud: 0.45, cloudShade: hex("#b87a62"), cloudLit: hex("#a8a08c"), stars: 0.25, moon: 0.4, rule: 0.1, lamp: 0.7, glitter: 0, wind: 0.3 }),
-  // 5: home. the same first light you left in, and the green coming back
-  K(5, { ...FIRST, w: [0, 0.4, 0, 0, 0, 0.6] }),
+  // 6: home. the same first light you left in, and the green coming back
+  K(6, { ...FIRST, w: [0, 0.4, 0, 0, 0, 0.6] }),
 ];
 
 const lerp = (a, b, t) => a + (b - a) * t;

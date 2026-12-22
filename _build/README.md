@@ -39,7 +39,7 @@ The build also makes the phone sized copies of the thumbnail (in `images/r/`), s
 - Pattern relisted on Etsy: set its `"live": True` in `PATTERNS`.
 - The free pattern to feature: move `"featured": True` to another free pattern. `"hold": True` keeps a free one at the back of the line (the christmas tree has it until its redo is test stitched).
 - A new free pattern: `"free": True`, its PDF at `assets/<file>.pdf`. Every free pattern gets its own page with the download button, so no card ever opens a bare PDF.
-- Apparel: the `APPAREL` list. A square photo in `images/shop/`, the Etsy listing number, the price (it IS shown on the site), a short blurb and a fit line.
+- Apparel: the `APPAREL` list. A square photo in `images/shop/`, the Etsy listing number, the price (it IS shown on the site), a short blurb and a fit line. Each piece's `stand` (crew, hoodie, tee, beanie) is its spot on the stand in the walk and in the tent on /road, see "the stand" below.
 - Jewelry: the `JEWELRY` list. A square photo in `images/shop/`, the Etsy listing number, no prices (they live on Etsy).
 - The address behind "email us": `HI` in build.py holds it scrambled, so it's in no page and not in this repo in plain text. To change it, run `scramble("the new address")` and paste what it prints.
 
@@ -65,18 +65,28 @@ The top of the home page is a loop trail you scroll along, drawn like a woodcut.
 - **The 3D on its own:** http://127.0.0.1:8811/_build/walk-dev.html (arrow keys walk, `n` flips night).
 - **If the look changes, redo the still prints** the plain page uses: run `python3 _build/serve.py 8811 127.0.0.1 --shots /tmp/walk-shots`, open `_build/walk-dev.html?shoot=1`, then turn each PNG into `images/walk/<name>.webp` at 1280 x 800 (`cwebp -q 80 -resize 1280 800 -metadata none`).
 
+## the stand (the wear stop on the walk, and our tent at the market on /road)
+
+Since Dec 22, 2026 the wear stop on the home page is a small wooden stand under the apple tree, and /road has a market stop with our tent. Both show the same five things: the four pieces of `APPAREL` and a rack of earrings that stands for the jewelry. Tap one (in the 3D picture, or its little picture in the card) and a card opens with its photo, price, fit and a "see it on etsy" button.
+
+- **One list.** The stand, the tent and the /wear/ page all read `APPAREL` and `JEWELRY` in `build.py`. Change a price, a photo or a listing number there and all three change. `stand_things()` is what the stand and the tent show.
+- **The card** is `stand_card()` in `build.py` and `js/stand.js`. With scripts off the little pictures are plain links to the same Etsy listings.
+- **The 3D things** are in `walk/mesh.js` (`stand()`, `garment()`, `STAND`, `STAND_TAP`) and `road/shapes.js` (`marketTent()`, `MARKET`). A piece only shows in 3D if its `stand` word has a spot there. A fifth piece of apparel would show in the lists and the cards, and needs a shape and a spot added by hand.
+- **The sign's words** ("the stand", and "same old samsara." on the tent's banner) are real text laid over the board by `walk/walk.js`. In the still prints they are painted on by `_build/walk-dev.html` when the prints are shot.
+- The page is still called wear, at /wear/, in the menu and in the list of stops.
+
 ## the road (/road, the Pneuma Nomads page)
 
-/road is a drive you scroll, in the Pneuma Nomads look (retro computer travel log). You ride along with the truck and the fifth wheel on a made up road: no real route, no real place. It is a loop. Six stops: leaving (out of the land's gate), the latest vlog, follow along, gas, winter (the camp by the water), and home again (back in at the same gate, in spring). The last card's main button goes to the home page, where the walk starts at that gate. The walk's last stop goes to /road. So the two pages make one circle.
+/road is a drive you scroll, in the Pneuma Nomads look (retro computer travel log). You ride along with the truck and the fifth wheel on a made up road: no real route, no real place. It is a loop. Seven stops: leaving (out of the land's gate), the latest vlog, follow along, the market (three tents, ours in the middle), gas, winter (the camp by the water), and home again (back in at the same gate, in spring). The last card's main button goes to the home page, where the walk starts at that gate. The walk's last stop goes to /road. So the two pages make one circle.
 
 - **The page's words and links:** `road_page()` in `build.py`. The look is `road/road.css` (the page does not load `style.css`).
-- **The 3D:** `road/roadworld.js` (the scene: where the rig is, where the camera rides), `road/land.js` (the road and where things stand), `road/shapes.js` (the screen, signpost, pump, cup), `road/light.js` (first light, sunset at the water, the night drive home, first light again, in the Pneuma Nomads colors).
+- **The 3D:** `road/roadworld.js` (the scene: where the rig is, where the camera rides), `road/land.js` (the road and where things stand), `road/shapes.js` (the screen, signpost, market tents, pump, cup), `road/light.js` (first light, sunset at the water, the night drive home, first light again, in the Pneuma Nomads colors).
 - **Move a stop:** `RIG_Z` in `road/land.js` is where the truck stops, `CAM` is where the camera stands there, `PLACES` is what's beside it. Keep the stop ids in `road_page()` and `STOP_IDS` in `road/roadworld.js` in step.
 - **After any change to the road, the ground or where the rig goes, check that the rig still sits on the road:** `node "../redesign-3d-b-2026-11/tools/rigcheck.mjs" .` It measures every wheel against the road for the whole drive and says how far any of them is sunk or floating. (The rig is set down on its wheels by `settle()` in `road/roadworld.js`, so it tips with the hills.)
 - **It shares the walk's engine.** `walk/print.js` draws both, and `walk/walk.js` drives both (the page names its scene in `data-scene`). A change to either of those two files changes both pages, so look at both after.
 - **A new vlog needs nothing extra** past `ROAD_LATEST` and the thumbnail: the screen in the 3D reads them. The still print of that stop shows a plain Pneuma Nomads card on the screen on purpose, so it never shows an old vlog.
 - **Preview:** http://127.0.0.1:8811/road/ . `?plain` and `?u=2` work here too. The 3D on its own: `_build/walk-dev.html?scene=road`.
-- **If the look changes, redo its six still prints:** same as the walk's, with `_build/walk-dev.html?scene=road&shoot=1`. The PNGs come out as `road-<n>-<name>.png` and go to `images/road/<n>-<name>.webp`.
+- **If the look changes, redo its seven still prints:** same as the walk's, with `_build/walk-dev.html?scene=road&shoot=1`. Don't replace `1-vlog.webp` with a plain shot: its screen would come out blank. Shoot that one with `&film=<a picture url>` or keep the one that is there. The PNGs come out as `road-<n>-<name>.png` and go to `images/road/<n>-<name>.webp`.
 
 ## The bird: crow or raven (one setting)
 

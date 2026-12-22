@@ -19,7 +19,7 @@ const VIEWS = [
   { look: at(12, 84, 1.3), lookN: at(15, 84, 1.3), shift: [0.1, -0.22], shiftN: [0, -0.4] },          // the gate: straight up the one track
   { look: at(P.screen[0], P.screen[1], 1.55), shift: [0.27, 0], shiftN: [0, 0.42] },                    // films
   { look: at(11.7, 18.0, 1.8), shift: [-0.27, 0], shiftN: [0, 0.42] },                                 // make
-  { look: at(P.apple[0], P.apple[1], 2.9), shift: [0.27, 0.04], shiftN: [0, 0.42] },                    // wear
+  { look: at(P.apple[0] + 2.0, P.apple[1] + 2.4, 1.75), shift: [0.3, 0.04], shiftN: [0, 0.3] },        // the stand, under the apple tree. on a narrow screen it slides up a little less than the others: its sign has to clear the bar at the top
   { look: at(-42, land.riverZ(-42) + 2, 2.6), shift: [0.25, -0.04], shiftN: [0, 0.36] },                // the land: down the river
   { look: at(P.log[0] + 0.35, P.log[1] - 1.4, 0.75), lookN: at(P.log[0] + 0.15, P.log[1] - 0.2, 0.75), shift: [-0.27, 0], shiftN: [0, 0.42] },   // the field guide: the mossy log
   { look: at(P.fire[0], P.fire[1], 1.0), shift: [-0.27, 0.02], shiftN: [0, 0.42] },                     // follow along: the fire
@@ -121,7 +121,9 @@ export class World extends Printer {
     // its steam is not a shape: it is drawn over the print, soft and see-through (walk/print.js, this.wisps)
     this.wisps = [{ at: local(this.pot, [0.25, 0.71, 0]), size: [0.34, 1.15], col: [0.99, 0.95, 0.84], amt: 0 }];      // it leaves from the spout
     this.apple = put(shapes.appleTree(), P.apple[0], P.apple[1], 0.4, -0.1);
-    this.beads = put(shapes.beadStrands(), P.apple[0], P.apple[1], 0.4, -0.1, { noShadow: true, kick: () => this.beadKick * 1.1 });
+    // the stand, under the old apple tree, turned to face where you stop (the beads that hung in the tree are on its counter now)
+    const sx = P.apple[0] + 2.3, sz = P.apple[1] + 2.9, me = standAt(3);
+    this.stand = put(shapes.stand(), sx, sz, Math.atan2(me[0] - sx, me[2] - sz));
     put(shapes.shed(), P.shed[0], P.shed[1], -1.3);
     const FG = STOP_IDS.indexOf("field-guide");
     // the log lies with its mushroom side toward you and the raven's end nearest. the trail cam's tree is behind it, to the left.
@@ -180,6 +182,7 @@ export class World extends Printer {
       const FEET = 0.2 - 0.008;                               // a perch point is this far above the feet. 8 mm of the foot goes into the thing, so it touches
       this.perches[1] = local(scr, [-1.85 - 2.75 * Math.sin(0.04), 2.75 * Math.cos(0.04) + FEET, 0]); this.perchStance[1] = 0.42;
       this.perches[6] = local(this.chairA, [0.03, shapes.CHAIR_RAIL[1] + 0.017 + FEET, shapes.CHAIR_RAIL[2]]); this.perchFace[6] = this.chairA.yaw + Math.PI;
+      this.perches[3] = local(this.stand, [shapes.STAND.roof[0], shapes.STAND.roof[1] + FEET, shapes.STAND.roof[2]]); this.perchFace[3] = this.stand.yaw - Math.PI / 2; this.perchStance[3] = 0.42;      // on the far end of the board along the front of the stand's roof (the end away from the words), looking back along it
       this.perches[7] = [P.mailbox[0], this.mailbox.y + 1.265 + Math.sqrt(0.01 - (0.052 * B.size) ** 2) + FEET, P.mailbox[1] + 0.1]; this.perchFace[7] = Math.PI;
     }
     if (B.perchDrop) this.perches.forEach((p, k) => { p[1] -= B.perchDrop[k] || 0; });       // each bird stands at its own height (shapes.BIRDS)
@@ -360,7 +363,9 @@ export class World extends Printer {
     const m = this.flagProp.model, ang = (1 - this.flag) * -1.5708, c = Math.cos(ang), s = Math.sin(ang);
     m.set([1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, this.mailbox.x + 0.112, this.mailbox.y + 1.19, this.mailbox.z + 0.22, 1]);
     this.hot.mailbox = [this.mailbox.x, this.mailbox.y + 1.25, this.mailbox.z + 0.1];
-    this.hot.apple = [this.apple.x, this.apple.y + 2.6, this.apple.z];
+    for (const k in shapes.STAND_TAP) this.hot["stand-" + k] = local(this.stand, shapes.STAND_TAP[k]);
+    this.hot["stand-sign"] = local(this.stand, shapes.STAND.sign);
+    this.sign = { text: "the stand", stop: 3, width: shapes.SIGN[0], chars: 4.9, font: "600 {px}px Fraunces, Georgia, serif", ink: "#2e2d2b" };       // chars: the board is this many letter heights wide. font + ink: for the still print (walk-dev.html). the live page styles .stand-sign
     this.hot.cam = [P.camTree[0], land.height(P.camTree[0], P.camTree[1]) + 1.05, P.camTree[1]];
     // the raccoon looks round the trunk when you stop at the trail cam
     const peek = smooth(4.72, 4.95, u) * (1 - smooth(5.12, 5.4, u));

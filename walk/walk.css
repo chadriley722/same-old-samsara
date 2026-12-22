@@ -35,12 +35,13 @@
 .cup-i .st { stroke: var(--accent); stroke-width: 1.5; transform-origin: 50% 100%; transform-box: fill-box; animation: steam 4.5s ease-in-out infinite; }
 @keyframes steam { 0%, 100% { transform: translateY(0) scaleY(1); opacity: .95; } 50% { transform: translateY(-1.5px) scaleY(1.07); opacity: .6; } }
 @media (prefers-reduced-motion: reduce) { .cup-i .st { animation: none; } }
-.wear-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+.wear-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 14px; }      /* the five things on the stand (build.py stand_tiles) */
 .wear-row a { display: block; border-radius: 4px; overflow: hidden; border: 1px solid var(--rule); text-decoration: none; background: var(--card); padding-bottom: 6px; text-align: center; }
 .wear-row .label { display: block; line-height: 1.25; padding: 0 1px; letter-spacing: 0; white-space: nowrap; }
 .wear-row .wr-name { font-size: 12px; margin-top: 5px; color: var(--ink); }
 .wear-row .wr-price { font-size: 11.5px; }
-@media (max-width: 760px) { .wear-row { margin-top: 10px; } .wear-row img { aspect-ratio: 5 / 4; object-position: 50% 30%; } }   /* shorter pictures, so the card still fits a phone screen */
+@media (max-width: 760px) { .wear-row { margin-top: 10px; } .wear-row img { aspect-ratio: 5 / 4; object-position: 50% 30%; }   /* shorter pictures, so the card still fits a phone screen */
+  .wear-row .wr-name { font-size: 11px; } .wear-row .wr-price { font-size: 10.5px; } }      /* five across on a phone: smaller words, so "crewneck" fits its tile */
 .wear-row img { width: 100%; aspect-ratio: 1; object-fit: cover; transition: transform .4s; }
 .wear-row a:hover img { transform: scale(1.05); }
 .walk .us { display: flex; gap: 14px; align-items: center; }

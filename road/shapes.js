@@ -2,7 +2,7 @@
    The things beside the road, built from the same few primitives as the walk (walk/mesh.js). No model files.
    The six colours of the stripe are the BEAD inks here (see road/light.js): brick, clay, mustard, sage, denim, plum. */
 
-import { Geo, box, cyl, tube, plane, blob, paint as P } from "../walk/mesh.js";
+import { Geo, box, cyl, tube, plane, blob, paint as P, garment, beanie, earringRack } from "../walk/mesh.js";
 import { INK, STYLE } from "../walk/glsl.js";
 import { TAU, rng } from "../walk/m.js";
 
@@ -152,3 +152,34 @@ export function pole() {
   return g;
 }
 export const POLE_WIRE = [[-0.78, 7.74], [0.78, 7.74]];       // where the two wires leave a pole: [x along the arm, height]
+
+/* ---------- the roadside market ----------
+   Three pop up tents on a pull off. Ours is the middle one: a banner, the crewneck, the hoodie and the crow tee on a rail, and the beanie and the jewelry on the
+   table (the same pieces as the stand on the land, walk/mesh.js). It faces +z. MARKET: where each thing is, in its own units. */
+export const MARKET = { crew: [-1.15, 1.8, 0.2], hoodie: [0, 1.85, 0.2], tee: [1.15, 1.8, 0.2], beanie: [-0.5, 1.15, 0.95], jewelry: [0.55, 1.15, 0.95], sign: [0, 2.68, 1.52] };      // the tap spots sit a little apart from the things, so no two overlap on a phone
+export const BANNER = [2.9, 0.46];        // our banner: how wide, how tall. the page lays its words over it
+function popUp(g, x, z, tint, flags = true) {
+  const pole = P(INK.STONE, STYLE.PLAIN), W = 1.5;
+  for (const [px, pz] of [[-W, -W], [W, -W], [-W, W], [W, W]]) g.add(cyl(0.035, 0.035, 2.3, 5, pole, 1), { pos: [x + px, 0, z + pz] });
+  g.add(cyl(2.22, 0.06, 0.95, 4, P(tint, STYLE.CLOTH), 2, false), { pos: [x, 2.3, z], yaw: Math.PI / 4 });                   // the peaked top
+  if (flags) for (let k = 0; k < 9; k++) g.add(plane(0.3, 0.24, flat(STRIPE[k % 6]), 3 + (k % 3)), { pos: [x - 1.34 + k * 0.335, 2.19, z + W + 0.02] });   // a string of flags along the front
+}
+export function marketTent() {
+  const g = new Geo(), wood = P(INK.WOOD, STYLE.PLANK), dark = P(INK.PEPPER, STYLE.PLAIN);
+  popUp(g, 0, 0, INK.CREAM);
+  g.add(box(2.5, 0.05, 0.85, wood, 4), { pos: [0, 0.92, 0.85] });                                                           // the table
+  g.add(plane(2.5, 0.8, P(INK.BEAD4, STYLE.CLOTH), 5), { pos: [0, 0.52, 1.28] });                                           // its cloth
+  g.add(tube([-1.5, 2.08, 0.2], [1.5, 2.08, 0.2], 0.018, 0.018, 5, dark, 6));                                               // the rail
+  for (const [k, x] of [["crew", -0.95], ["hoodie", 0], ["tee", 0.95]]) g.add(garment(k, 7), { pos: [x, 2.0, 0.2], scale: 1.12 });        // the crewneck, the hoodie, the crow tee
+  g.add(beanie(), { pos: [-0.55, 0.95, 0.95], yaw: 0.2 });
+  g.add(earringRack(), { pos: [0.6, 0.95, 0.95], yaw: -0.15 });
+  g.add(box(BANNER[0], BANNER[1], 0.03, flat(INK.CREAM), 4), { pos: [MARKET.sign[0], MARKET.sign[1], MARKET.sign[2] - 0.02] });          // the banner, as wide as the tent
+  g.add(box(BANNER[0] + 0.08, BANNER[1] + 0.08, 0.02, dark, 5), { pos: [MARKET.sign[0], MARKET.sign[1], MARKET.sign[2] - 0.04] });
+  // the neighbours: a produce table and a table of jars. nobody's home
+  popUp(g, -4.1, -0.4, INK.BEAD2, false); popUp(g, 4.2, -0.3, INK.BEAD3, false);
+  for (const x of [-4.1, 4.2]) g.add(box(2.3, 0.05, 0.8, wood, 4), { pos: [x, 0.9, 0.5] });
+  const r = rng(8);
+  for (let k = 0; k < 7; k++) g.add(blob(0.14 + r() * 0.05, 0.12, 0.14, 1, P(k % 2 ? INK.RUST : INK.GOLD, STYLE.PLAIN), 6 + (k % 3)), { pos: [-4.9 + k * 0.27, 1.04, 0.5 + (r() - 0.5) * 0.3] });
+  for (let k = 0; k < 8; k++) g.add(cyl(0.06, 0.06, 0.17, 6, P(k % 3 ? INK.GOLD : INK.EMBER, STYLE.PLAIN), 6 + (k % 3)), { pos: [3.45 + k * 0.21, 0.93, 0.45 + (k % 2) * 0.18] });
+  return g;
+}
