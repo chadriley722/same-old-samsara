@@ -906,7 +906,7 @@ def walk_stops(base):
                   + (loc("recipes", "recipes/") if len(RECIPES) >= 3 else "")},
         {"id": "wear", "name": "wear", "light": "noon", "side": "left", "was": "wear",
          "alt": f"A print of a small wooden stand beside an old apple tree, with a sign that says the stand. A crewneck, a hoodie and a tee hang on a rail, a beanie and a board of jewelry sit on the counter, and a {BIRD} sits up in the tree.",
-         "body": f"""<p>Here's what we make, set out by the old apple tree. Tap something to see it up close.</p>
+         "body": f"""<p>Here's what we design and make, set out by the old apple tree. Tap something to see it up close.</p>
       {stand_tiles(base)}""",
          "links": loc("see it all", "wear/", True) + ext("our etsy shop", SHOP)},
         {"id": "land", "name": "the land", "light": "golden hour", "side": "left", "was": "land year",
