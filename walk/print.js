@@ -113,6 +113,8 @@ export class Printer {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255]));
     this.filmTex = null;
     if (this.filmImg) this.setFilm(this.filmImg);
+    this.artTex = null;
+    if (this.artImg) this.setArt(this.artImg);
     this.fbo = null;
     if (this.w) this.targets();
   }
@@ -125,6 +127,21 @@ export class Printer {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     this.filmTex = t;
+  }
+  /** the art sheet (walk/art.js): the real prints on the things at the stand, the words on its sign. until it arrives those are plain, or not there */
+  setArt(img) {
+    const gl = this.gl; this.artImg = img;
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);     // alpha multiplied in, so a soft edge has no dark rim
+    let ok = true;
+    try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); } catch (_) { ok = false; }
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    if (!ok) { gl.deleteTexture(t); return; }
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LOD, 3);                                                    // smaller than that and the pictures on the sheet run into each other
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    this.artTex = t;
   }
 
   mesh(geo) {
@@ -348,7 +365,10 @@ export class Printer {
     }
     // things
     const o = P_.obj.use(); this.surface(o, vp, L, t, state, depthOnly);
+    gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, this.artTex || this.blankTex);      // in the shadow pass too: a cut out picture throws its own shape
+    o.i("tArt", 5); o.f("uArt", this.artTex ? 1 : 0);
     if (!depthOnly) {
+      const W3 = INK.WHITE * 3; o.v3("uArtLit", [this.lit[W3], this.lit[W3 + 1], this.lit[W3 + 2]]); o.v3("uArtShade", [this.shade[W3], this.shade[W3 + 1], this.shade[W3 + 2]]);
       const c = (i) => [this.lit[i * 3], this.lit[i * 3 + 1], this.lit[i * 3 + 2]], w = c(INK.WHITE), g = c(INK.GOLD);
       gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, this.filmTex || this.blankTex);
       o.i("tFilm", 4); o.f("uFilm", this.filmTex ? 1 : 0);
@@ -358,9 +378,7 @@ export class Printer {
     for (const p of this.props) {
       if (p.hidden || (depthOnly && p.noShadow)) continue;
       o.m("uModel", p.model); gl.vertexAttrib4f(4, 1, 0, 0, p.id);
-      if (p.kick) o.f("uWind", 0.8, 0.6, L.wind * 0.42 + p.kick(), 0);                 // a thing that gets shaken (the beads in the apple tree)
       gl.bindVertexArray(p.mesh.vao); gl.drawElements(gl.TRIANGLES, p.mesh.count, p.mesh.type, 0);
-      if (p.kick) o.f("uWind", 0.8, 0.6, L.wind * 0.42, state.gust || 0);
     }
     this.extras(o, depthOnly, L, state);                   // what only this scene has: a raven, geese, a truck on the move
     o.m("uModel", this.ident);

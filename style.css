@@ -408,8 +408,15 @@ h3.mini { font-size: 22px; margin: 22px 0 10px; }
 .stand-card { width: min(430px, calc(100vw - 28px)); max-height: calc(100vh - 28px); max-height: calc(100dvh - 28px); padding: 0; border: 1px solid var(--pepper); border-radius: 6px;
   background: var(--card); color: var(--ink); box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .55); overflow: auto; overscroll-behavior: contain; }
 .stand-card::backdrop { background: rgba(46, 45, 28, .5); }
-.stand-card > img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; background: var(--bg2); }
-@media (max-height: 760px) { .stand-card > img { aspect-ratio: 4 / 3; object-position: 50% 30%; } }      /* a short screen: less photo, so the button is on it without scrolling */
+.stand-shots { position: relative; background: var(--bg2); }
+.stand-strip { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; aspect-ratio: 1; }
+.stand-strip::-webkit-scrollbar { display: none; }
+.stand-strip img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: start; scroll-snap-stop: always; display: block; }
+@media (max-height: 760px) { .stand-strip { aspect-ratio: 4 / 3; } .stand-strip img { object-position: 50% 40%; } }      /* a short screen: less photo, so the button is on it without scrolling */
+.stand-flip { position: absolute; top: 50%; width: 44px; height: 44px; margin-top: -22px; padding: 0 0 4px; border: 1px solid var(--rule); border-radius: 50%; background: color-mix(in srgb, var(--card) 88%, transparent); color: var(--ink); font: 28px/1 var(--display); cursor: pointer; }
+.stand-flip.prev { left: 10px; } .stand-flip.next { right: 10px; } .stand-flip:disabled { visibility: hidden; }
+.stand-count { position: absolute; right: 12px; bottom: 10px; margin: 0; padding: 3px 9px; border-radius: 999px; font: 12.5px var(--label); background: color-mix(in srgb, var(--card) 88%, transparent); color: var(--ink); }
+.stand-shots [hidden] { display: none; }
 .stand-in { padding: 14px 18px 18px; }
 .stand-in h3 { font-size: 26px; line-height: 1.15; margin: 2px 0 6px; }
 .stand-in p { font-size: 15.5px; line-height: 1.5; margin: 0 0 8px; }
@@ -418,9 +425,6 @@ h3.mini { font-size: 22px; margin: 22px 0 10px; }
 .stand-in .btns { margin-top: 14px; align-items: center; }
 .stand-in [hidden] { display: none; }
 .stand-x { position: absolute; top: 8px; right: 8px; font: 13px var(--label); padding: 6px 11px; border-radius: 999px; border: 1px solid var(--rule); background: var(--card); color: var(--ink); cursor: pointer; }
-/* the words on the stand's sign board, laid over the picture where the board is (walk/walk.js sizes and places them) */
-.stand-sign { position: absolute; left: 0; top: 0; z-index: 2; margin: 0; font-family: var(--display); font-weight: 600; color: #2e2d2b; white-space: nowrap; pointer-events: none; line-height: 1; }
-.stand-sign[hidden] { display: none; }
 
 /* the land page: links to its parts, the field guide's row of buttons, and links from the map and the wheel into the cards */
 .jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 22px; }

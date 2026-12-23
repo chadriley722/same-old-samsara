@@ -35,13 +35,14 @@
 .cup-i .st { stroke: var(--accent); stroke-width: 1.5; transform-origin: 50% 100%; transform-box: fill-box; animation: steam 4.5s ease-in-out infinite; }
 @keyframes steam { 0%, 100% { transform: translateY(0) scaleY(1); opacity: .95; } 50% { transform: translateY(-1.5px) scaleY(1.07); opacity: .6; } }
 @media (prefers-reduced-motion: reduce) { .cup-i .st { animation: none; } }
-.wear-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 14px; }      /* the five things on the stand (build.py stand_tiles) */
+.wear-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; margin-top: 14px; }      /* the five things on the stand (build.py stand_tiles) */
 .wear-row a { display: block; border-radius: 4px; overflow: hidden; border: 1px solid var(--rule); text-decoration: none; background: var(--card); padding-bottom: 6px; text-align: center; }
 .wear-row .label { display: block; line-height: 1.25; padding: 0 1px; letter-spacing: 0; white-space: nowrap; }
 .wear-row .wr-name { font-size: 12px; margin-top: 5px; color: var(--ink); }
 .wear-row .wr-price { font-size: 11.5px; }
 @media (max-width: 760px) { .wear-row { margin-top: 10px; } .wear-row img { aspect-ratio: 5 / 4; object-position: 50% 30%; }   /* shorter pictures, so the card still fits a phone screen */
   .wear-row .wr-name { font-size: 11px; } .wear-row .wr-price { font-size: 10.5px; } }      /* five across on a phone: smaller words, so "crewneck" fits its tile */
+@media (max-width: 385px) { .wear-row { gap: 4px; } .wear-row .wr-name { font-size: 10px; letter-spacing: -.02em; } .wear-row .wr-price { font-size: 9.5px; letter-spacing: -.02em; } }
 .wear-row img { width: 100%; aspect-ratio: 1; object-fit: cover; transition: transform .4s; }
 .wear-row a:hover img { transform: scale(1.05); }
 .walk .us { display: flex; gap: 14px; align-items: center; }
@@ -180,6 +181,12 @@
 .hot::after { content: ""; position: absolute; inset: 16px; border-radius: 50%; border: 2px solid var(--gold); background: color-mix(in srgb, var(--cream) 55%, transparent);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--pepper) 55%, transparent); transition: inset .2s; animation: walk-ping 2.6s ease-in-out infinite; }
 .hot:hover::after, .hot:focus-visible::after { inset: 9px; animation: none; }
+/* a thing on the stand: all of it is the button, and its dot sits at the foot of it (or up on the hanger, for a shirt) so it never covers the print */
+.hot.thing { border-radius: 6px; }
+.hot.thing::after, .hot.thing:hover::after, .hot.thing:focus-visible::after { inset: auto auto -5px 50%; width: 11px; height: 11px; margin-left: -7px; }
+.hot.hangs.thing::after, .hot.hangs.thing:hover::after, .hot.hangs.thing:focus-visible::after { inset: -10px auto auto 50%; }
+.hot.thing:hover::after, .hot.thing:focus-visible::after { background: var(--gold); }
+@media (max-width: 760px) { .hot.thing::after, .hot.thing:hover::after, .hot.thing:focus-visible::after { width: 7px; height: 7px; margin-left: -5px; } }
 @keyframes walk-ping { 50% { transform: scale(1.25); opacity: .65; } }
 .walk-say { position: absolute; left: 0; top: 0; z-index: 4; margin: 0; max-width: 220px; padding: 7px 11px; border: 1px solid var(--pepper); border-radius: 4px;
   background: var(--cream); color: var(--pepper); font-size: 13px; line-height: 1.35; text-align: center; opacity: 0; pointer-events: none; transition: opacity .25s; box-shadow: 3px 3px 0 var(--block); }

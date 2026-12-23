@@ -5,6 +5,7 @@
 
 import { INK, STYLE } from "./glsl.js";
 import { rng, TAU, lerp, clamp } from "./m.js";
+import { artUV } from "./art.js";
 
 export const STRIDE = 11;
 const P = (ink, style = STYLE.NONE, sway = 0, glow = 0) => [ink, sway, style, glow];
@@ -41,7 +42,7 @@ export class Geo {
     return this;
   }
   /** set the sway weight of every vertex from its position */
-  sway(fn) { for (let k = 0; k < this.v.length; k += STRIDE) this.v[k + 7] = fn(this.v[k], this.v[k + 1], this.v[k + 2], this.v[k + 7]); return this; }
+  sway(fn) { for (let k = 0; k < this.v.length; k += STRIDE) if (this.v[k + 8] < STYLE.ART) this.v[k + 7] = fn(this.v[k], this.v[k + 1], this.v[k + 2], this.v[k + 7]); return this; }      // (a picture from the art sheet keeps its place on the sheet there)
   /** push every point somewhere else (the normals stay as they were, which is fine for a gentle push) */
   warp(fn) { for (let k = 0; k < this.v.length; k += STRIDE) { const p = fn(this.v[k], this.v[k + 1], this.v[k + 2]); this.v[k] = p[0]; this.v[k + 1] = p[1]; this.v[k + 2] = p[2]; } return this; }
   build() { return { data: new Float32Array(this.v), idx: this.n > 65535 ? new Uint32Array(this.i) : new Uint16Array(this.i), count: this.i.length }; }
@@ -379,79 +380,81 @@ export function coffee() {
   }
   return g;
 }
-/* ---------- the stand ----------
-   A small stand we knocked together from posts and planks, with what we sell on it: the crewneck, the hoodie and the crow tee
-   on a rail, the beanie and a rack of earrings on the counter. It faces +z. The same pieces dress our tent at the market on
-   /road (road/shapes.js).
-   STAND: where each thing is, for the tap spots, the sign's words and the bird (its own units, from its middle on the ground).
-   The five things are named as build.py names them (each piece's "stand" in APPAREL, and "jewelry"). */
-export const STAND = { crew: [-0.88, 1.5, -0.1], hoodie: [0, 1.5, -0.1], tee: [0.88, 1.54, -0.1], beanie: [-0.72, 1.2, 0.36], jewelry: [0.62, 1.32, 0.34], sign: [-0.12, 3.02, 0.7], roof: [1.2, 2.64, 0.66] };
-/* where you tap for each thing. the three on the rail are tapped high on the chest and the two on the counter low, so on a phone no spot sits on another */
-export const STAND_TAP = { crew: [-0.88, 1.68, -0.1], hoodie: [0, 1.52, -0.1], tee: [0.88, 1.68, -0.1], beanie: [-0.72, 1.2, 0.36], jewelry: [0.62, 1.2, 0.34] };
-export const SIGN = [1.46, 0.4];         // the sign board: how wide, how tall
-/** one piece on a hanger, hanging from y. flat, like a paper cut out. kind: "crew" (washed black, the mushroom collage big on the
-    front), "hoodie" (off white, a hood and a pocket, the small rust words on the chest) or "tee" (bone, short sleeves, the same small print) */
-export function garment(kind, part = 1) {
-  const long = kind !== "tee", ink = kind === "crew" ? INK.RAVEN : kind === "hoodie" ? INK.CREAM : INK.WHITE;
-  const g = new Geo(), cloth = P(ink, STYLE.CLOTH), dark = P(INK.PEPPER, STYLE.PLAIN);
-  g.add(plane(0.46, 0.62, cloth, part), { pos: [0, -0.4, 0] });
-  for (const s of [1, -1]) g.add(plane(long ? 0.56 : 0.25, long ? 0.16 : 0.19, cloth, part), { pos: [s * (long ? 0.36 : 0.27), long ? -0.33 : -0.19, -0.004], roll: s * (long ? -1.18 : -0.55) });
-  const dab = (x, y, w, h, c) => g.add(plane(w, h, P(c, STYLE.PLAIN), part + 2), { pos: [x, y, 0.008] });
-  if (kind === "hoodie") {
-    g.add(plane(0.3, 0.17, cloth, part + 1), { pos: [0, -0.115, 0.004] });                                                  // the hood, folded down over the shoulders
-    g.add(plane(0.27, 0.13, cloth, part + 1), { pos: [0, -0.6, 0.004] });                                                   // the front pocket
-    for (const s of [1, -1]) g.add(tube([s * 0.035, -0.2, 0.008], [s * 0.045, -0.31, 0.008], 0.006, 0.006, 3, dark, part + 3, false));   // the two strings
-  } else g.add(plane(0.2, 0.05, P(kind === "crew" ? INK.WOOD : INK.BARK_PALE, STYLE.PLAIN), part + 1), { pos: [0, -0.1, 0.004] });       // the collar
-  if (kind === "crew") {             // the collage: a big block of small bright shapes
-    dab(0, -0.4, 0.3, 0.32, INK.GOLD); dab(-0.07, -0.34, 0.11, 0.13, INK.RUST); dab(0.07, -0.45, 0.1, 0.11, INK.MOSS); dab(0.05, -0.3, 0.08, 0.06, INK.CREAM);
-    dab(-0.07, -0.49, 0.09, 0.07, INK.EMBER); dab(0.09, -0.36, 0.05, 0.05, INK.BEAD5);
-  } else {                           // a short line of rust letters, and the crow on the last one
-    const y = kind === "hoodie" ? -0.37 : -0.3;
-    dab(-0.01, y, 0.17, 0.024, INK.RUST); dab(0.085, y + 0.03, 0.04, 0.036, INK.RAVEN);
-  }
-  g.add(tube([-0.2, -0.085, 0], [0, 0, 0], 0.008, 0.008, 3, dark, part + 3, false)); g.add(tube([0.2, -0.085, 0], [0, 0, 0], 0.008, 0.008, 3, dark, part + 3, false));   // the hanger
-  g.add(tube([0, 0, 0], [0, 0.07, 0], 0.006, 0.006, 3, dark, part + 3, false));
+/** a flat picture from the art sheet (walk/art.js), w wide and h high, centred, facing +z.
+    kind: STYLE.CUT is cut out along the picture's own edge. STYLE.ART is painted on `ink`. STYLE.SIGN is the same and glows a little. */
+export function art(name, w, h, kind = STYLE.CUT, ink = INK.CREAM, part = 0) {
+  const g = new Geo(), [u0, v0, u1, v1] = artUV(name), x = w / 2, y = h / 2;
+  const c = [[-x, -y, u0, v1], [x, -y, u1, v1], [x, y, u1, v0], [-x, y, u0, v0]].map(([px, py, u, v]) => g.vert(px, py, 0, 0, 0, 1, [ink, u, kind, v], part));
+  g.quad(c[0], c[1], c[2], c[3]);
   return g;
 }
-/** what goes on a counter: the beanie on a block, and a little rack of earrings. each sits at the origin. */
+
+/* ---------- the stand: what we make, set out by the old apple tree ----------
+   Posts and planks, with the three shirts on a rail and the beanie and the jewelry on the counter. It faces +z. The same
+   pieces dress our tent at the market on /road (road/shapes.js). The five things are named as build.py names them (each
+   piece's "stand" in APPAREL, and "jewelry"). */
+// where things are on it, in its own space (x across, y up, z toward you). the crow stands on the roof's front edge, at its far end.
+export const RAIL = [2.3, 0.12];              // the rail the shirts hang from: how high, how far forward
+export const WEAR = 0.86;                      // a shirt's picture is this wide and high. its hanger's hook is at the top
+export const STAND = { crew: [-0.87, 0, 0], hoodie: [0, 0, 0], tee: [0.87, 0, 0], beanie: [-0.62, 0.93, 0.36], jewelry: [0.52, 0.93, 0.34], sign: [-0.12, 3.02, 0.7], roof: [1.2, 2.64, 0.66] };
+// where to tap for each thing. the last two are how wide and high it is: all of it can be tapped, and its dot sits at the foot of it, off the print
+const hang = (k) => [STAND[k][0], RAIL[0] - 0.07 - WEAR / 2, RAIL[1], 0.8, WEAR];
+export const STAND_TAP = { crew: hang("crew"), hoodie: hang("hoodie"), tee: hang("tee"), beanie: [STAND.beanie[0], 1.13, 0.4, 0.44, 0.48], jewelry: [STAND.jewelry[0], 1.12, 0.4, 0.8, 0.5] };
+export const SIGN = [1.46, 0.4];               // the sign board: wide, high (the art sheet's "sign" has the same shape)
+
+/** a shirt on a hanger, hung from the origin (where its hook meets the rail). kind: "crew" (the washed black mushroom crewneck),
+    "hoodie" (off white, eternal return), "tee" (bone, the crow tee). the shirt itself, print and all, is one cut out picture from the art sheet. */
+export function garment(kind, part = 1) {
+  const g = new Geo(), dark = P(INK.PEPPER, STYLE.PLAIN);
+  g.add(art(kind, WEAR, WEAR, STYLE.CUT, INK.CREAM, part), { pos: [0, -0.07 - WEAR / 2, 0] });
+  g.add(tube([0, -0.075, 0.004], [0, 0, 0.004], 0.007, 0.007, 3, dark, part + 1, false));              // the hook
+  return g;
+}
+/** what goes on a counter: the beanie on a block, and a board of jewelry. each sits at the origin. */
 export function beanie() {
   const g = new Geo();
-  g.add(box(0.2, 0.16, 0.2, P(INK.WOOD, STYLE.PLANK), 1), { pos: [0, 0.08, 0] });
-  g.add(blob(0.13, 0.13, 0.13, 1, P(INK.LEAF_GOLD, STYLE.CLOTH), 2), { pos: [0, 0.27, 0] });
-  g.add(cyl(0.135, 0.135, 0.085, 10, P(INK.LEAF_GOLD, STYLE.CLOTH), 3, false), { pos: [0, 0.17, 0] });                          // the cuff
-  g.add(plane(0.13, 0.03, P(INK.CREAM, STYLE.PLAIN, 0, 0.3), 4), { pos: [0, 0.213, 0.137] });                             // the stitched name
+  g.add(box(0.2, 0.05, 0.14, P(INK.WOOD, STYLE.PLANK), 1), { pos: [0, 0.025, 0] });
+  g.add(art("beanie", 0.36, 0.393, STYLE.CUT, INK.CREAM, 2), { pos: [0, 0.05 + 0.19, 0.02] });
   return g;
 }
+/** the jewelry: a pale board on a foot, with a few of the real pieces on it. left to right: the cream and olive fringe earrings,
+    the alien heads on their card, the monstera leaf huggies over the key huggie, and the two bracelets */
 export function earringRack() {
-  const g = new Geo(), wood = P(INK.WOOD, STYLE.PLANK), inks = [INK.BEAD0, INK.BEAD1, INK.BEAD2, INK.BEAD3, INK.BEAD4, INK.BEAD5];
-  g.add(box(0.5, 0.03, 0.14, wood, 1), { pos: [0, 0.015, 0] });
-  for (const x of [-0.22, 0.22]) g.add(box(0.025, 0.42, 0.025, wood, 1), { pos: [x, 0.22, 0] });
-  for (const y of [0.42, 0.27]) g.add(tube([-0.22, y, 0], [0.22, y, 0], 0.008, 0.008, 4, wood, 2, false));
-  let k = 0;
-  for (const y of [0.42, 0.27]) for (let i = 0; i < 5; i++) { const x = -0.17 + i * 0.085;
-    for (let b = 0; b < 3; b++) g.add(blob(0.017, 0.02, 0.012, 0, P(inks[(k + b) % 6], STYLE.PLAIN, 0, 0.6), 3 + ((k + b) % 4)), { pos: [x, y - 0.035 - b * 0.036, 0.012] });
-    k++; }
+  const g = new Geo(), b = new Geo();
+  b.add(box(0.72, 0.42, 0.014, P(INK.WHITE, STYLE.PLAIN), 2), { pos: [0, 0.21, 0] });
+  const on = (name, w, h, x, y, part) => b.add(art(name, w, h, STYLE.CUT, INK.CREAM, part), { pos: [x, y, 0.012] });
+  on("fringe", 0.176, 0.34, -0.25, 0.215, 3);
+  on("alien", 0.17, 0.19, -0.05, 0.3, 4);
+  on("rope", 0.1, 0.1, -0.1, 0.115, 5); on("strands", 0.1, 0.1, 0.01, 0.115, 3);
+  on("monstera", 0.2, 0.165, 0.2, 0.305, 5);
+  on("key", 0.075, 0.15, 0.2, 0.13, 4);
+  g.add(box(0.74, 0.03, 0.16, P(INK.WOOD, STYLE.PLANK), 1), { pos: [0, 0.015, 0] });
+  g.add(b, { pos: [0, 0.03, 0.03], pitch: -0.16 });        // it leans back a little
   return g;
 }
-export function stand() {
+/** sells: which of the five are for sale right now (their names). none given: all of them */
+export function stand(sells = null) {
+  const has = (k) => !sells || sells.includes(k);
   const g = new Geo(), wood = P(INK.WOOD, STYLE.PLANK), dark = P(INK.BARK, STYLE.PLANK);
   for (const [x, z, h] of [[-1.3, 0.55, 2.5], [1.3, 0.55, 2.5], [-1.3, -0.55, 2.12], [1.3, -0.55, 2.12]]) g.add(box(0.09, h, 0.09, wood, 1), { pos: [x, h / 2, z] });
   // the roof: boards that shed to the back, each a little apart
   const slope = Math.atan2(2.5 - 2.12, 1.1);
   for (let k = 0; k < 7; k++) g.add(box(0.44, 0.035, 1.62, k % 2 ? wood : dark, 2 + (k % 3)), { pos: [-1.38 + k * 0.46, 2.34, 0], pitch: -slope, roll: (k % 3 - 1) * 0.012 });
   g.add(box(2.9, 0.06, 0.12, dark, 4), { pos: [0, STAND.roof[1] - 0.03, STAND.roof[2]] });                                  // a flat board along the roof's front edge. the crow stands on it
-  g.add(box(2.72, 0.06, 0.82, wood, 5), { pos: [0, 0.95, 0.28] });                                                          // the counter
+  g.add(box(2.72, 0.06, 0.82, wood, 5), { pos: [0, 0.9, 0.28] });                                                           // the counter
   for (let k = 0; k < 3; k++) g.add(box(2.66, 0.22, 0.03, k % 2 ? dark : wood, 2 + k), { pos: [0, 0.2 + k * 0.26, 0.66], roll: (k - 1) * 0.008 });   // its front
-  for (let k = 0; k < 4; k++) g.add(box(2.62, 0.2, 0.03, k % 2 ? wood : dark, 2 + (k % 3)), { pos: [0, 1.14 + k * 0.25, -0.5] });                  // the back wall
-  g.add(tube([-1.3, 2.0, -0.1], [1.3, 2.0, -0.1], 0.018, 0.018, 5, dark, 6));                                              // the rail
-  // on the rail, left to right: the mushroom crewneck, the eternal return hoodie, the crow tee
-  for (const k of ["crew", "hoodie", "tee"]) g.add(garment(k, 7), { pos: [STAND[k][0], 1.92, -0.1], scale: 1.15 });
-  g.add(beanie(), { pos: [STAND.beanie[0], 0.98, STAND.beanie[2]], yaw: 0.25 });
-  g.add(earringRack(), { pos: [STAND.jewelry[0], 0.98, STAND.jewelry[2]], yaw: -0.2 });
-  // the sign: a pale board in a dark frame, up on two short posts so it stands clear of the roof with the tree behind it.
-  // the page lays its words over the board (walk/walk.js, world.sign), so they are real letters at any size
+  for (let k = 0; k < 6; k++) g.add(box(2.62, 0.21, 0.03, P(INK.WOOD, STYLE.PLANK, 0, 0.3), 2 + (k % 3)), { pos: [0, 0.93 + k * 0.215, -0.5] });      // the back wall: pale and closed, so the shirts stand out against it
+  g.add(tube([-1.3, RAIL[0], RAIL[1]], [1.3, RAIL[0], RAIL[1]], 0.018, 0.018, 5, dark, 6));                                 // the rail, up under the roof
+  // on the rail, left to right: the mushroom crewneck, the eternal return hoodie, the crow tee. each has its own stretch of rail,
+  // and they hang high enough that nothing on the counter stands in front of them
+  for (const k of ["crew", "hoodie", "tee"]) if (has(k)) g.add(garment(k, k === "hoodie" ? 9 : 7), { pos: [STAND[k][0], RAIL[0], RAIL[1]] });
+  if (has("beanie")) g.add(beanie(), { pos: STAND.beanie, yaw: 0.12 });
+  if (has("jewelry")) g.add(earringRack(), { pos: STAND.jewelry, yaw: -0.1 });
+  // the sign: a pale board in a dark frame, up on two short posts, so all of it stands clear of the roof from wherever you look.
+  // its words are on the art sheet and painted on the board itself, so they stay on it
   for (const x of [-0.5, 0.5]) g.add(box(0.06, 0.5, 0.05, wood, 1), { pos: [STAND.sign[0] + x, STAND.roof[1] + 0.2, STAND.sign[2] - 0.07] });
   g.add(box(SIGN[0], SIGN[1], 0.035, P(INK.CREAM, STYLE.PLAIN, 0, 0.35), 5), { pos: [STAND.sign[0], STAND.sign[1], STAND.sign[2] - 0.02] });
+  g.add(art("sign", SIGN[0], SIGN[1], STYLE.SIGN, INK.CREAM, 5), { pos: [STAND.sign[0], STAND.sign[1], STAND.sign[2] + 0.002] });
   g.add(box(SIGN[0] + 0.08, SIGN[1] + 0.08, 0.02, P(INK.PEPPER, STYLE.PLAIN), 6), { pos: [STAND.sign[0], STAND.sign[1], STAND.sign[2] - 0.045] });
   return g;
 }
@@ -471,11 +474,11 @@ export function appleTree() {
   g.sway((x, y) => (y > 2.6 ? clamp((y - 2.6) / 3, 0, 1) * 0.4 + 0.06 : 0));
   return g;
 }
-/** the earrings in the apple tree: strands of beads that swing. the only loud colour in the whole print. */
+/** a few strands of beads in the apple tree, on the side you see */
 export function beadStrands() {
   const g = new Geo(), r = rng(9), inks = [INK.BEAD0, INK.BEAD1, INK.BEAD2, INK.BEAD3, INK.BEAD4, INK.BEAD5];
   const spots = [];
-  for (let k = 0; k < 26; k++) { const a = (k / 26) * TAU + r() * 0.3, d = 0.9 + r() * 2.1; spots.push([Math.cos(a) * d, 2.72 + r() * 0.2, Math.sin(a) * d]); }
+  for (let k = 0; k < 7; k++) { const a = -0.2 + (k / 6) * 1.9, d = 1.7 + r() * 0.9; spots.push([Math.cos(a) * d, 2.62 + r() * 0.15, Math.sin(a) * d]); }
   spots.forEach(([x, top, z], k) => {
     const n = 5 + ((r() * 5) | 0), size = 0.052 + r() * 0.014, start = (r() * 6) | 0, s = new Geo();
     s.add(tube([0, 0, 0], [0, -0.12, 0], 0.004, 0.004, 3, P(INK.PEPPER, STYLE.PLAIN), 1, false));

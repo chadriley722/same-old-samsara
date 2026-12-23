@@ -58,7 +58,9 @@ async function start() {
   };
 
   const BIRD = walk.dataset.bird === "raven" ? "raven" : "crow";           // which bird the site shows: BIRD in _build/build.py
-  const world = new World(canvas, { tier, capture: q.has("keep"), bird: BIRD });       // throws when there is no WebGL2, and we fall back
+  // the things we sell (build.py stand_card lists them). the world only sets out the ones that are on the list, so a piece that is gone is gone from the stand too
+  const standData = document.getElementById("stand-data"), STAND = standData ? JSON.parse(standData.textContent) : [];
+  const world = new World(canvas, { tier, capture: q.has("keep"), bird: BIRD, sells: standData ? STAND.map((t) => t.id) : null });       // throws when there is no WebGL2, and we fall back
   const dbg = world.gl.getExtension("WEBGL_debug_renderer_info");
   if (dbg && /swiftshader|llvmpipe|software/i.test(String(world.gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL))) && !q.has("walk")) throw new Error("software renderer");
   let lost = false;
@@ -78,6 +80,7 @@ async function start() {
     addEventListener("pageshow", (ev) => { if (ev.persisted) veil.remove(); }, { once: true });      // back from /road: no veil left over
   }));
   if (walk.dataset.film) { const im = new Image(); im.onload = () => { world.setFilm(im); wake(); }; im.src = walk.dataset.film; }
+  if (walk.dataset.art) { const im = new Image(); im.onload = () => { world.setArt(im); wake(); }; im.src = walk.dataset.art; }       // the art sheet: the real prints at the stand, the words on its sign
   canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); lost = true; });
   canvas.addEventListener("webglcontextrestored", () => { try { world.build(); lost = false; wake(); } catch (err) { goPlain(err); } });
 
@@ -141,7 +144,6 @@ async function start() {
   }
   // the things on the stand (the wear stop here, our tent at the market on /road). the page lists them (build.py stand_card), the
   // world says where each one is (world.hot["stand-<id>"]), and a tap opens its card (js/stand.js)
-  const standData = document.getElementById("stand-data"), STAND = standData ? JSON.parse(standData.textContent) : [];
   const standHot = (stop, range) => STAND.map((t) => (
     { id: "stand-" + t.id, label: t.name, range, when: () => Math.abs(uS - stop) < 0.55, act: () => { if (window.SOS_STAND) window.SOS_STAND.open(t.id); } }));
   const HOT = scene.hot ? scene.hot({ world, say, flash, u: () => uS, stand: standHot }) : [
@@ -154,23 +156,21 @@ async function start() {
   ];
   HOT.forEach((h) => {
     const b = (h.el = document.createElement("button"));
-    b.type = "button"; b.className = "hot"; b.setAttribute("aria-label", h.label); b.title = h.label; b.hidden = true;
+    b.type = "button"; b.className = "hot" + (/^stand-(crew|hoodie|tee)$/.test(h.id) ? " hangs" : ""); b.setAttribute("aria-label", h.label); b.title = h.label; b.hidden = true;
     b.addEventListener("click", h.act); hotBox.appendChild(b);
   });
   const flashEl = document.createElement("div"); flashEl.className = "walk-flash"; view.appendChild(flashEl);
   function flash() { flashEl.classList.remove("go"); void flashEl.offsetWidth; flashEl.classList.add("go"); }
-  // the words on a sign board in the picture (the stand, the tent's banner): laid over it, sized to the board
-  const signEl = document.createElement("p"); signEl.className = "stand-sign"; signEl.hidden = true; signEl.setAttribute("aria-hidden", "true"); hotBox.appendChild(signEl);
   function placeHot() {
-    const sg = world.sign, sp = sg && world.hot["stand-sign"] && Math.abs(uS - sg.stop) < 0.75 ? world.project(world.hot["stand-sign"], 60) : null;
-    if (signEl.hidden === !!sp) signEl.hidden = !sp;
-    if (sp) { const px = (sg.width / sp[2]) * (world.cssH / (2 * world.cam.tanV)); if (signEl.textContent !== sg.text) signEl.textContent = sg.text;
-      signEl.style.fontSize = (px / sg.chars).toFixed(1) + "px"; signEl.style.transform = `translate(${sp[0].toFixed(1)}px, ${sp[1].toFixed(1)}px) translate(-50%, -50%)`; }
     for (const h of HOT) {
       const p = world.hot[h.id] && h.when() ? world.project(world.hot[h.id], -10) : null;
       const on = !!p && p[2] < h.range && p[1] > 70;
       if (h.el.hidden === on) h.el.hidden = !on;
-      if (on) h.el.style.transform = `translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px)`;
+      if (!on) continue;
+      h.el.style.transform = `translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px)`;
+      const size = world.hot[h.id].size;                                      // a thing on the stand: the whole of it is the button
+      if (size) { const k = world.cssH / (2 * world.cam.tanV) / p[2], w = Math.max(size[0] * k, 30), t = Math.max(size[1] * k, 30);
+        h.el.classList.add("thing"); h.el.style.width = w.toFixed(1) + "px"; h.el.style.height = t.toFixed(1) + "px"; h.el.style.margin = `${(-t / 2).toFixed(1)}px 0 0 ${(-w / 2).toFixed(1)}px`; }
     }
     if (sayAt && sayEl.classList.contains("on")) {
       const p = world.project(world.hot[sayAt], 200);
@@ -237,7 +237,7 @@ async function start() {
     head[0] += (headTo[0] - head[0]) * (1 - Math.exp(-dt * 6)); head[1] += (headTo[1] - head[1]) * (1 - Math.exp(-dt * 6));
     // arriving on /road from the home page's walk: the veil lifts on the first frame, and the camera takes a moment to rise
     if (world.arrive < 1) { if (!arriveAt) { arriveAt = now; root.classList.add("arrived"); } world.arrive = clamp((now - arriveAt) / 2400, 0, 1); dirty = true; }
-    const moving = world.arrive < 1 || uS !== prev || nS !== pn || Math.abs(head[0] - ph0) + Math.abs(head[1] - ph1) > 1e-5 || world.fireKick > 0.02 || world.beadKick > 0.02 || world.ravenHop > 0.02 || world.honk > 0.02 || gust > 0.02;
+    const moving = world.arrive < 1 || uS !== prev || nS !== pn || Math.abs(head[0] - ph0) + Math.abs(head[1] - ph1) > 1e-5 || world.fireKick > 0.02 || world.ravenHop > 0.02 || world.honk > 0.02 || gust > 0.02;
     const tick = Math.floor(now / 1000 * 12);                     // things that sway are redrawn 12 times a second
     if (moving || dirty || tick !== lastTick) {
       world.render({ u: uS, time: now / 1000, head, night: nS, gust, moonPhase, seen: clamp(window.innerHeight / (view.clientHeight || 1), 0.6, 1) });

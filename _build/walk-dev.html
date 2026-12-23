@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>the walk · dev</title><meta name="robots" content="noindex">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Press+Start+2P&display=swap">
 <style>html,body{margin:0;height:100%;background:#fff4d9;overflow:hidden}canvas{position:fixed;left:0;top:0;width:100vw;height:100vh;display:block}
 #hud{position:fixed;left:8px;bottom:8px;font:12px/1.3 monospace;background:#fffc;padding:4px 6px;color:#333;white-space:pre}</style></head>
 <body><canvas id="c"></canvas><div id="hud"></div>
@@ -29,6 +28,8 @@ if (q.has("spy")) { const [d, y, p] = q.get("spy").split(",").map(Number); S.spy
 if (q.has("still")) S.still = true;
 if (q.has("hop")) setInterval(() => (world.ravenHop = 1), 1600);
 if (q.has("fold") && world.raven) world.raven.settle = 0;       // skip the wings-up moment it starts with
+// the art sheet: the real prints at the stand and the tent, and their signs' words. the still prints need it in before they are shot
+await new Promise((done) => { const im = new Image(); im.onload = () => { world.setArt(im); done(); }; im.onerror = done; im.src = "../walk/stand-art.webp"; });
 if (q.has("film")) await new Promise((done) => { const im = new Image(); im.onload = () => { world.setFilm(im); done(); }; im.onerror = done; im.src = q.get("film"); });
 
 if (q.has("shoot")) {
@@ -43,17 +44,7 @@ if (q.has("shoot")) {
     for (const s of shots) {
       const st = { u: s.u, night: s.night, head: [0, 0], gust: 0, time: 7.3, moonPhase: 0.62, slide: s.slide, still: true };   // still: things that settle are already settled
       world.render(st); world.render(st);
-      let blob = await world.capture();
-      // a sign whose words the live page lays over the picture (the stand, the market tent's banner): the print gets them painted on
-      const sg = world.sign, sp = sg && s.u === sg.stop && world.hot["stand-sign"] ? world.project(world.hot["stand-sign"], 60) : null;
-      if (sp) {
-        const bmp = await createImageBitmap(blob), cv = document.createElement("canvas"), k = bmp.width / world.cssW;
-        cv.width = bmp.width; cv.height = bmp.height;
-        const x = cv.getContext("2d"), font = sg.font.replace("{px}", ((sg.width / sp[2]) * (world.cssH / (2 * world.cam.tanV)) / sg.chars * k).toFixed(1));
-        try { await document.fonts.load(font, sg.text); } catch (_) {}
-        x.drawImage(bmp, 0, 0); x.font = font; x.fillStyle = sg.ink; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(sg.text, sp[0] * k, sp[1] * k);
-        blob = await new Promise((r) => cv.toBlob(r, "image/png"));
-      }
+      const blob = await world.capture();
       await fetch("/__shot?name=" + s.name, { method: "POST", body: blob });
       hud.textContent = "saved " + s.name;
     }

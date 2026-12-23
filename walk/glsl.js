@@ -14,7 +14,10 @@ export const INK = {              // palette slots. the numbers are used by mesh
   COUNT: 32,
   FOLIAGE: 255,                   // "use this tree's own leaf ink" (LEAF + the instance's variant)
 };
-export const STYLE = { NONE: 0, BARK: 1, CANOPY: 2, PLANK: 3, STONE: 4, CLOTH: 5, NEEDLE: 6, TIN: 7, PALE: 8, PLAIN: 9, FILM: 10 };
+export const STYLE = { NONE: 0, BARK: 1, CANOPY: 2, PLANK: 3, STONE: 4, CLOTH: 5, NEEDLE: 6, TIN: 7, PALE: 8, PLAIN: 9, FILM: 10,
+  // pictures from the art sheet (walk/art.js). a vertex with one of these keeps its place on the sheet where the others keep sway and glow.
+  // ART: painted on the thing's own ink. SIGN: the same, and it glows a little (a sign you can read at night). CUT: cut out along the picture's own edge
+  ART: 11, SIGN: 12, CUT: 13 };
 
 const COMMON = /* glsl */`
 float hash12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
@@ -111,7 +114,8 @@ void main(){
   vec3 p = aPos * iPosScale.w;
   vec3 pr = vec3(iRot.x * p.x + iRot.y * p.z, p.y, -iRot.y * p.x + iRot.x * p.z) + iPosScale.xyz;
   vec4 wp = uModel * vec4(pr, 1.);
-  float sway = aPaint.y;
+  bool art = aPaint.z > 10.5;             // a picture from the art sheet: its paint holds where on the sheet, not sway and glow
+  float sway = art ? 0. : aPaint.y;
   if (sway < 0.){
     wp.y += sin(uTime * 9. + dot(iPosScale.xz, vec2(1.3, 2.1))) * -sway;
   } else if (sway > 0.){
@@ -126,7 +130,7 @@ void main(){
   int ink = int(aPaint.x + .5);
   if (ink == 255) ink = 6 + int(iRot.z + .5);
   vLit = uLit[ink]; vShade = uShade[ink];
-  vInfo = vec4(aPaint.z, aPaint.w, (iRot.w + aPart) / 255., sway);
+  vInfo = vec4(aPaint.z, aPaint.w, (iRot.w + aPart) / 255., art ? aPaint.y : sway);
   gl_Position = uViewProj * wp;
 }`;
 
@@ -141,14 +145,28 @@ uniform float uDepthOnly;
 uniform sampler2D tFilm;                // the newest episode's thumbnail, for the bedsheet screen
 uniform float uFilm;
 uniform vec3 uFilmInk[4];
+uniform sampler2D tArt;                 // the art sheet: the real prints, the sign's words (walk/art.js)
+uniform float uArt;
+uniform vec3 uArtLit, uArtShade;        // what white paper looks like right now, in the light and out of it
 layout(location=0) out vec4 oPlate;
 layout(location=1) out vec4 oAux;
 void main(){
+  int style = int(vInfo.x + .5);
+  float glow = vInfo.y;
+  vec4 art = vec4(0.);
+  if (style > 10){
+    if (uArt > .5) art = texture(tArt, vec2(vInfo.w, vInfo.y));
+    if (style == 13 && art.a < .5) discard;            // cut out, in the shadow it throws too
+    glow = style == 11 ? 0. : .4;                     // what's on the stand hangs in the shade of its roof. a little lift, so you can tell what it is
+  }
   if (uDepthOnly > .5){ oPlate = vec4(0.); oAux = vec4(0.); return; }
   vec3 n = normalize(vNor);
   if (!gl_FrontFacing) n = -n;
-  int style = int(vInfo.x + .5);
   vec3 cLit = vLit, cShade = vShade;
+  if (style > 10){                                     // the sheet's colours are kept as they are (its alpha is already multiplied in)
+    cLit = cLit * (1. - art.a) + art.rgb * uArtLit; cShade = cShade * (1. - art.a) + art.rgb * uArtShade;
+    style = 9;
+  }
   float filmKey = 0.;
   if (style == 10){
     // the film on the sheet, cut down to four inks like a reduction print
@@ -172,10 +190,10 @@ void main(){
   float aa = fwidth(ndl) + .02;
   float lit = smoothstep(.12 - aa, .12 + aa, ndl + rag);
   lit *= shadowVis(vWorld, ndl);
-  float own = max(vInfo.y, 0.);                         // how much the thing glows by itself
+  float own = max(glow, 0.);                            // how much the thing glows by itself
   lit = max(lit, own);
   vec3 col = mix(cShade, cLit, lit);
-  if (vInfo.y > -.5) col = glowPools(col, vWorld, n);   // the raven stays black by the fire
+  if (glow > -.5) col = glowPools(col, vWorld, n);      // the raven stays black by the fire
   float fog = fogAmt(vWorld);
   col = mix(col, uFogCol, fog * (1. - own * .6));
 

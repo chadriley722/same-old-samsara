@@ -36,12 +36,12 @@ export function lateral(x, z) { return (x - roadX(z)) / Math.hypot(slope(z), 1);
 export function beside(z, d) { const h = heading(z); return [roadX(z) - h[1] * d, z + h[0] * d]; }
 
 /* ---------- the trip ---------- */
-/* where the truck is at each stop (z along the road): 0 pulling out of the gate, 1 at the screen, 2 at the signpost, 3 at the pump,
-   3 at the roadside market, 4 at the pump, 5 camped by the water, 6 turning back in at the gate (the comment above is from before the market) */
+/* where the truck is at each stop (z along the road): 0 pulling out of the gate, 1 at the screen, 2 at the signpost,
+   3 at the roadside market, 4 at the pump, 5 camped by the water, 6 turning back in at the gate */
 export const RIG_Z = [-51, -575, -915, -1085, -1250, -1617, -43.5];
 /* where the camera is at each stop: [metres north of the truck, metres right of the centre line, height above the road].
    out on the road it rides off the rig's rear quarter, well left of the centre line (see road/roadworld.js). */
-export const CAM = [[28, 3.4, 3.15], [17, -9.5, 3.6], [19, -8.5, 3.4], [25, -8.5, 3.7], [17, -8.5, 3.5], [27, -3.4, 3.15], [-26, -9.5, 3.2]];
+export const CAM = [[28, 3.4, 3.15], [17, -9.5, 3.6], [19, -8.5, 3.4], [21, -3, 3.4], [17, -8.5, 3.5], [27, -3.4, 3.15], [-26, -9.5, 3.2]];
 
 /* ---------- places (all invented): [metres to the right of the centre line, z] ---------- */
 const by = (k, ahead, right) => [right, RIG_Z[k] - ahead];                // a spot by where the truck stops: metres on past it, metres right of the centre line
@@ -58,7 +58,7 @@ export const PLACES = {
   park2: by(2, 0, 5.4),
   signpost: by(2, 7.5, 6.6),
   park3: by(3, 0, 6.4),        // pulled off at the roadside market
-  market: by(3, -9, 17.3),   // the three tents, back from the road and a little behind where the rig pulls off. ours is the middle one
+  market: by(3, -12, 14.5),   // the three tents, back from the road and a little behind where the rig pulls off. ours is the middle one
   park4: by(4, 0, 7.6),        // pulled in at the pump
   pump: by(4, -1.2, 4.9),
   cup: by(4, 6, 12.5),

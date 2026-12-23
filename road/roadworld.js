@@ -14,11 +14,11 @@ import { Printer, NEAR, FAR, rotY, local, angLerp, mTurnZ } from "../walk/print.
 
 export const STOP_IDS = ["leave", "vlog", "follow", "market", "gas", "winter", "home"];
 const P = land.PLACES, RZ = land.RIG_Z, LAST = STOP_IDS.length - 1;
-// the stops the code below needs by name, so adding a stop does not mean hunting for numbers (the market was added Nov 18)
+// the stops the code below needs by name, so adding a stop does not mean hunting for numbers (the market was added Dec 22)
 const MARKET = STOP_IDS.indexOf("market"), GAS = STOP_IDS.indexOf("gas"), CAMP = STOP_IDS.indexOf("winter"), HOME = LAST;
-const SCREEN = 4, POST = 1.8, PUMP = 1.5, CUP = 1.25, TENT = 2;       // how much bigger than life the roadside things are
+const SCREEN = 4, POST = 1.8, PUMP = 1.5, CUP = 1.25, TENT = 2.4;       // how much bigger than life the roadside things are
 const HITCH = -1.7, NOSE = 3.65, AXLE = 5.4;                // the truck's bed (where the fifth wheel sits), the camper's nose, nose to axles
-/* the last leg, 4 to 5, in three parts: turning round at the camp (until TURN), the drive north (until INBOUND), the turn in at the gate */
+/* the last leg, from the camp (5) to home (6), in three parts: turning round at the camp (until TURN), the drive north (until INBOUND), the turn in at the gate */
 const TURN = 0.13, INBOUND = 0.92, R_TURN = 6.5, R_GATE = 6, GATE_RUN = 2.2;
 /* how the rig sits at each stop: [the truck's turn off the road's own heading, the camper's turn off the truck's]. + is to its left */
 const POSE = [[-0.3, -0.72], [-0.2, -0.07], [-0.1, -0.04], [-0.16, -0.06], [-0.12, -0.05], [-0.62, -0.12]];
@@ -43,7 +43,7 @@ const VIEWS = [
   { look: [3, -6.4, 2.1], shift: [-0.24, -0.2], shiftN: [0, -0.4] },                        // leaving: the rig swinging out of the gate, on the left
   { look: [3, 9.5, 6.4], lookN: [3, 10.5, 7.2], shift: [0.22, 0.04], shiftN: [0, 0.36] },   // the latest vlog: the rig under the big screen
   { look: [3, 5.6, 3.0], shift: [0.24, 0], shiftN: [0, 0.38] },                             // follow along: pulled up at the signpost
-  { look: [3, 10, 3.0], lookN: [8, 15, 3.2], camN: [17, -3.2, 3.4], shift: [0.24, 0], shiftN: [0, 0.38] },      // camN: on a phone it stands nearer, so the things on the table are big enough to tap         // the market: pulled off by the three tents
+  { look: [11, 9.8, 3.2], lookN: [12, 14.2, 3.6], camN: [17, -1, 3.4], shift: [0.37, 0], shiftN: [0, 0.38] },      // it stands close, so you can tell what is in the tent. camN: closer still on a phone         // the market: pulled off by the three tents
   { look: [4.5, 7.6, 3.2], shift: [0.22, 0], shiftN: [0, 0.38] },                           // gas: at the pump, under the cup
   { look: [5.5, 10.75, 2.6], shift: [0.25, -0.04], shiftN: [0, 0.36] },                     // winter: camped by the water
   { look: [-1.5, -6.5, 2.2], shift: [-0.22, -0.04], shiftN: [0, 0.34] },                    // home: turning back in at the gate
@@ -78,7 +78,7 @@ export function rigAt(u) {
   if (u <= CAMP) {
     // heading south. it eases away from each stop and up to the next, and pulls over where it stops
     const k = Math.min(Math.floor(u), CAMP - 1), zl = lerp(RZ[k], RZ[k + 1], ease(u - k));
-    // (the camp's pull starts at 3.5, where the camp becomes the stop it is heading for. any earlier and the rig hops forward there)
+    // (the camp's pull starts half a stop before it, where the camp becomes the stop it is heading for. any earlier and the rig hops forward there)
     const n = Math.round(u), park = n === CAMP ? smooth(CAMP - 0.5, CAMP - 0.05, u) : 1 - smooth(0.04, 0.3, Math.abs(u - n));
     if (PULL[n]) return pullThrough(n, zl, park);
     const r = lane(zl, 1);
@@ -137,7 +137,7 @@ export function settle(rig) {
 /** everything that stands by the road, and where. nothing is drawn here, so a check can ask the same thing the scene does:
     what is where (tools/rigcheck.mjs, in the notes folder, uses it to see that the rig drives through none of it).
     things: [{ name, geo, pos, yaw, s }] in the order they are drawn. pins: [[x, y, z, size]], one over each stop's thing. */
-export function layout() {
+export function layout(sells = null) {
   const things = [], put = (name, geo, pos, yaw = 0, s = 1) => { things.push({ name, geo, pos, yaw, s }); return pos; };
   const eyes = STOP_IDS.map((_, k) => onRoad(RZ[k] + land.CAM[k][0], land.CAM[k][1], land.CAM[k][2]));       // where the camera stands at each stop
   // the land's gate and mailbox: where the trip starts, and where it ends
@@ -146,7 +146,7 @@ export function layout() {
   // the screen: the engine's film goes on its sheet. it is as big as a drive-in's, with its feet well into the ground
   const scr = spot("screen", 3.1); put("the screen", shapes.roadScreen(), scr, facing(scr, eyes[1]), SCREEN);
   const post = spot("signpost"); put("the signpost", shapes.signpost(), post, facing(post, eyes[2]) + 0.25, POST);
-  const mk = spot("market"); put("the market", shapes.marketTent(), mk, facing(mk, eyes[MARKET]), TENT);
+  const mk = spot("market"); put("the market", shapes.marketTent(sells), mk, facing(mk, eyes[MARKET]), TENT);
   const pump = spot("pump"); put("pump", shapes.gasPump(), pump, facing(pump, eyes[GAS]) + 0.3, PUMP);
   const cup = spot("cup"); put("the big cup", shapes.cupSign(), cup, facing(cup, eyes[GAS]) - 0.3, CUP);
   // the camp: two chairs turned to the water, the sign that points home
@@ -216,14 +216,14 @@ export class RoadWorld extends Printer {
     for (let k = 0; k < plants.length; k += 6) (plants[k + 5] === 0 ? heads : blades).push(plants[k], plants[k + 1], plants[k + 2], plants[k + 3], plants[k + 4], plants[k + 5]);
     this.plants.push(this.plantMesh(new Float32Array(heads), 0), this.plantMesh(new Float32Array(blades), 1));
 
-    // things by the road (layout() says what stands where)
+    // things by the road (layout(this.opts.sells) says what stands where)
     let nextId = 16;
     const add = (geo, pos, yaw = 0, s = 1, extra = {}) => {
       const p = { mesh: this.mesh(geo.build()), model: rotY(m4.create(), pos[0], pos[1], pos[2], yaw, s), id: nextId, x: pos[0], y: pos[1], z: pos[2], yaw, s, ...extra };
       nextId = nextId >= 232 ? 16 : nextId + 8;
       this.props.push(p); return p;
     };
-    const lay = layout();
+    const lay = layout(this.opts.sells);
     for (const t of lay.things) {
       if (t.fixed) { this.props.push({ mesh: this.mesh(t.geo.build()), model: m4.create(), id: 240, noShadow: true }); continue; }
       const p = add(t.geo, t.pos, t.yaw, t.s);
@@ -241,7 +241,7 @@ export class RoadWorld extends Printer {
     this.motes = this.moteMesh(seeds);
   }
 
-  /** u: stop progress (0 = leaving, 4 = the water, 5 = home again). head, slide, seen: as in the walk. */
+  /** u: stop progress (0 = leaving, 5 = the water, 6 = home again). head, slide, seen: as in the walk. */
   camera(u, head, slide = 1, seen = 1) {
     const aspect = this.cssW / this.cssH;
     u = clamp(u, 0, LAST);
@@ -291,8 +291,7 @@ export class RoadWorld extends Printer {
     this.hot.cup = spot("cup", 5.9 * CUP);
     this.hot.post = spot("signpost", 2.4 * POST);
     if (!this.marketAt) { const mk = spot("market"), e = onRoad(RZ[MARKET] + land.CAM[MARKET][0], land.CAM[MARKET][1], land.CAM[MARKET][2]); this.marketAt = { x: mk[0], y: mk[1], z: mk[2], yaw: facing(mk, e) }; }
-    for (const k in shapes.MARKET) this.hot["stand-" + k] = local(this.marketAt, shapes.MARKET[k].map((v) => v * TENT));
-    this.sign = { text: "same old samsara.", stop: MARKET, width: shapes.BANNER[0] * TENT, chars: 18.5, font: "{px}px 'Press Start 2P', monospace", ink: "#2e2d2b" };       // font + ink: for the still print (walk-dev.html). the live page styles .stand-sign
+    for (const k in shapes.MARKET_TAP) { const t = shapes.MARKET_TAP[k].map((v) => v * TENT), h = (this.hot["stand-" + k] = local(this.marketAt, t)); h.size = [t[3], t[4]]; }
     this.hot.north = spot("north", 3);
     this.hot.mailbox = spot("mailbox", 1.25);
     // the pins bob a little, and always face you
@@ -305,7 +304,7 @@ export class RoadWorld extends Printer {
 
   /* the pump's globe, a lantern at the camp while the rig is there, and the headlights */
   pools(L) {
-    const pm = this.pump, ch = spot("chairs", 0.9), b = this.beam, camped = smooth(3.6, 4, this.at) * (1 - smooth(4.02, 4.12, this.at));
+    const pm = this.pump, ch = spot("chairs", 0.9), b = this.beam, camped = smooth(CAMP - 0.4, CAMP, this.at) * (1 - smooth(CAMP + 0.02, CAMP + 0.12, this.at));
     return [[pm.x, pm.y + 2 * PUMP, pm.z, 7, ch[0] - 1.6, ch[1], ch[2] - 0.6, 5.5, b[0], b[1], b[2], 11],
             [0.98, 0.82, 0.5, L.lamp * 0.6, 0.97, 0.74, 0.4, L.lamp * 0.9 * camped, 1, 0.9, 0.62, L.lamp * 0.8 * (1 - camped)]];
   }

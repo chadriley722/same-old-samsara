@@ -204,6 +204,11 @@ header.top { position: sticky; top: 0; z-index: 8; height: 46px; display: flex; 
 .hot[hidden] { display: none; }
 .hot::after { content: ""; position: absolute; inset: 15px; border: 3px solid var(--mustard); background: rgba(255, 244, 217, .6); box-shadow: 0 0 0 2px var(--night); animation: ping 1.06s steps(1) infinite; }
 .hot:hover::after, .hot:focus-visible::after { inset: 10px; animation: none; }
+/* a thing in our tent: all of it is the button, and its dot sits at the foot of it (or up on the hanger, for a shirt) so it never covers the print */
+.hot.thing::after, .hot.thing:hover::after, .hot.thing:focus-visible::after { inset: auto auto -5px 50%; width: 10px; height: 10px; margin-left: -7px; border-width: 2px; }
+.hot.hangs.thing::after, .hot.hangs.thing:hover::after, .hot.hangs.thing:focus-visible::after { inset: -10px auto auto 50%; }
+@media (max-width: 760px) { .hot.thing::after, .hot.thing:hover::after, .hot.thing:focus-visible::after { width: 6px; height: 6px; margin-left: -5px; box-shadow: 0 0 0 1.5px var(--night); } }
+.hot.thing:hover::after, .hot.thing:focus-visible::after { background: var(--mustard); }
 @keyframes ping { 50% { border-color: var(--cream); } }
 .walk-say { position: absolute; left: 0; top: 0; z-index: 4; max-width: 240px; padding: 5px 10px 7px; border: 2px solid var(--night); background: var(--paper); color: var(--pepper);
   font-family: var(--term); font-size: 20px; line-height: 1.05; text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s; box-shadow: 3px 3px 0 var(--block); }
@@ -234,8 +239,15 @@ html.arrive.arrived body::after { opacity: 0; }
 .stand-card { width: min(420px, calc(100vw - 28px)); max-height: calc(100vh - 28px); max-height: calc(100dvh - 28px); padding: 0; border: 2px solid var(--night); background: var(--paper); color: var(--pepper);
   box-shadow: 6px 6px 0 var(--block); overflow: auto; overscroll-behavior: contain; }
 .stand-card::backdrop { background: rgba(46, 45, 43, .55); }
-.stand-card > img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-bottom: 2px solid var(--night); }
-@media (max-height: 760px) { .stand-card > img { aspect-ratio: 4 / 3; object-position: 50% 30%; } }
+.stand-shots { position: relative; background: var(--sand); border-bottom: 2px solid var(--night); }
+.stand-strip { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; aspect-ratio: 1; }
+.stand-strip::-webkit-scrollbar { display: none; }
+.stand-strip img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: start; scroll-snap-stop: always; display: block; }
+@media (max-height: 760px) { .stand-strip { aspect-ratio: 4 / 3; } .stand-strip img { object-position: 50% 40%; } }      /* a short screen: less photo, so the button is on it without scrolling */
+.stand-flip { position: absolute; top: 50%; width: 44px; height: 44px; margin-top: -22px; padding: 0 0 3px; border: 2px solid var(--night); background: var(--paper); color: var(--pepper); font: 34px/1 var(--term); cursor: pointer; }
+.stand-flip.prev { left: 8px; } .stand-flip.next { right: 8px; } .stand-flip:disabled { visibility: hidden; }
+.stand-count { position: absolute; right: 8px; bottom: 8px; margin: 0; padding: 1px 8px 2px; border: 2px solid var(--night); font: 19px/1.1 var(--term); background: var(--paper); color: var(--pepper); }
+.stand-shots [hidden] { display: none; }
 .stand-in { padding: 14px 16px 18px; }
 .stand-in h3 { font-family: var(--pixel); font-weight: 400; font-size: 14px; line-height: 1.6; margin: 6px 0 8px; }
 .stand-in h3::before { content: "> "; color: var(--clay); }
@@ -243,11 +255,10 @@ html.arrive.arrived body::after { opacity: 0; }
 .stand-in .label, #stand-label { font-family: var(--term); font-size: 21px; line-height: 1; color: var(--brick); margin: 0; }
 .stand-in .fit { font-size: 14.5px; opacity: .8; }
 .stand-in .btns { align-items: center; margin-top: 12px; }
-.stand-in [hidden], .stand-sign[hidden] { display: none; }
+.stand-in [hidden] { display: none; }
 .stand-x { position: absolute; top: 8px; right: 8px; font-family: var(--term); font-size: 20px; line-height: 1; min-height: 34px; padding: 0 10px 2px; border: 2px solid var(--night); background: var(--paper); color: var(--pepper); cursor: pointer; }
-.stand-sign { position: absolute; left: 0; top: 0; z-index: 2; margin: 0; font-family: var(--pixel); color: var(--night); white-space: nowrap; pointer-events: none; line-height: 1; }
 /* the same five things as little pictures, in the market's card (build.py stand_tiles) */
-.stand-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 12px; }
+.stand-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; margin-top: 12px; }
 .stand-row picture { display: block; }
 .stand-row a { min-width: 0; display: flex; flex-direction: column; gap: 1px; padding: 0 0 6px; border: 2px solid var(--pepper); background: var(--cream); color: var(--pepper); font-family: var(--term); font-size: 17px; line-height: 1.05; text-align: center; text-decoration: none; overflow: hidden; }
 .stand-row img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-bottom: 2px solid var(--pepper); margin-bottom: 4px; }

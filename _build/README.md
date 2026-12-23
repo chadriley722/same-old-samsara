@@ -67,12 +67,14 @@ The top of the home page is a loop trail you scroll along, drawn like a woodcut.
 
 ## the stand (the wear stop on the walk, and our tent at the market on /road)
 
-Since Dec 22, 2026 the wear stop on the home page is a small wooden stand under the apple tree, and /road has a market stop with our tent. Both show the same five things: the four pieces of `APPAREL` and a rack of earrings that stands for the jewelry. Tap one (in the 3D picture, or its little picture in the card) and a card opens with its photo, price, fit and a "see it on etsy" button.
+Since Dec 22, 2026 the wear stop on the home page is a small wooden stand beside the apple tree, and /road has a market stop with our tent. Both show the same five things: the four pieces of `APPAREL`, and a board of jewelry. Tap one (in the 3D picture, or its little picture in the card) and a card opens with photos to flip through, the price, the fit and a "see it on etsy" button.
 
-- **One list.** The stand, the tent and the /wear/ page all read `APPAREL` and `JEWELRY` in `build.py`. Change a price, a photo or a listing number there and all three change. `stand_things()` is what the stand and the tent show.
-- **The card** is `stand_card()` in `build.py` and `js/stand.js`. With scripts off the little pictures are plain links to the same Etsy listings.
-- **The 3D things** are in `walk/mesh.js` (`stand()`, `garment()`, `STAND`, `STAND_TAP`) and `road/shapes.js` (`marketTent()`, `MARKET`). A piece only shows in 3D if its `stand` word has a spot there. A fifth piece of apparel would show in the lists and the cards, and needs a shape and a spot added by hand.
-- **The sign's words** ("the stand", and "same old samsara." on the tent's banner) are real text laid over the board by `walk/walk.js`. In the still prints they are painted on by `_build/walk-dev.html` when the prints are shot.
+- **One list.** The stand, the tent and the /wear/ page all read `APPAREL` and `JEWELRY` in `build.py`. Change a price, a photo or a listing number there and all three change. Take a piece out and it goes from the 3D too. `stand_things()` is what the stand and the tent show.
+- **The card's photos:** `img` first, then the ones in `more` (print close up, then the full fit or the back). Real photos, square, in `images/shop/`. The jewelry's card flips through every piece in `JEWELRY`, and its name and Etsy button change with the photo.
+- **The card** is `stand_card()` in `build.py` and `js/stand.js`. With scripts off the four apparel pictures are plain links to Etsy and the jewelry one goes to /wear/#jewelry.
+- **The art sheet:** the shirts with their real prints, the beanie, the jewelry and the words on both signs are one picture, `walk/stand-art.webp`. `walk/art.js` says where each one is on it, `_build/art-dev.html` draws it (from the prints in `_build/art/`). A new design or a changed sign means making that sheet again.
+- **The 3D things** are in `walk/mesh.js` (`stand()`, `garment()`, `STAND`, `STAND_TAP`) and `road/shapes.js` (`marketTent()`, `MARKET`, `MARKET_TAP`). The stand's spot is `STAND_AT` in `walk/land.js`. A fifth piece of apparel would show in the lists and the cards, and needs a picture on the sheet and a spot added by hand.
+- **The pictures in words:** if a piece goes for good, also fix the alt text of the wear stop and the market stop, and redo their still prints.
 - The page is still called wear, at /wear/, in the menu and in the list of stops.
 
 ## the road (/road, the Pneuma Nomads page)

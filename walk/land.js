@@ -207,7 +207,7 @@ export const PLACES = {
   table: [10.7, 19.7],
   truck: [27.5, 5.5],
   fire: [29.5, 25.5],
-  apple: [-2, -18],
+  apple: [-3.55, -22.4],        // the old apple tree, behind the stand and to its right
   shed: [21, -41],
   loneTree: [-46, 34],
   stakes: [-38, 27],            // the house site, someday
@@ -215,6 +215,8 @@ export const PLACES = {
   camTree: [78.2, -104.9],
   riverRock: [9, R(9) + 5.2],
 };
+/** the stand: in front of the apple tree and to its left as you walk up, so you see all of both. (not in PLACES: the woods keep clear of everything in there, and would all be planted again) */
+export const STAND_AT = [-1.0, -14.25];
 const PADS = [                  // level patches [x, z, radius]
   [PLACES.camper[0], PLACES.camper[1], 11], [PLACES.shed[0], PLACES.shed[1], 6], [PLACES.fire[0], PLACES.fire[1], 5],
   [PLACES.screen[0], PLACES.screen[1], 5], [PLACES.truck[0], PLACES.truck[1], 5],
@@ -222,7 +224,7 @@ const PADS = [                  // level patches [x, z, radius]
 const PAD_Y = PADS.map((p) => withRoad(p[0], p[1]));
 /** mown or trodden patches, where the goldenrod is kept short [x, z, radius] */
 export const CLEARINGS = [
-  [-15, 66, 8.5], [11, 19, 11.5], [27.5, 5.5, 6], [29.5, 25.5, 6.5], [34, 26, 4], [-2, -18, 7.5], [21, -41, 6], [-40, 29, 4], [1, 121, 5.5],
+  [-15, 66, 8.5], [11, 19, 11.5], [27.5, 5.5, 6], [29.5, 25.5, 6.5], [34, 26, 4], [-2, -18, 8.5], [21, -41, 6], [-40, 29, 4], [1, 121, 5.5],
 ];
 
 /** the finished ground: the raw shape, the road, the level pads, and the trail benched in */

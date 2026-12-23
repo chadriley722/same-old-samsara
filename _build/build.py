@@ -85,7 +85,7 @@ EPISODES = [
      "img": "images/ep1-we-bought-land.jpg", "blurb": "34 acres of goldenrod and woods in Central New York. How we found it, the rough perc test, and the first walk as owners."},
 ]
 
-# the wear page: the apparel first, then the jewelry. the apparel is also the row of four at the wear stop on the home page.
+# the wear page: the apparel first, then the jewelry. all of it is also on the stand at the wear stop on the home page, and in our tent on /road (see "the stand" below).
 # id = the Etsy listing number. img = a square photo in images/shop/. alt = what's in the photo.
 # When a piece is gone for good, take its line out. WEAR_CHECKED = the last day someone opened every listing: the build nags when it's old.
 # Dec 21, 2026: all sixteen opened on Etsy. The four apparel pieces and six of the twelve jewelry pieces had an "add to cart" button.
@@ -96,29 +96,39 @@ WEAR_CHECKED = "2026-12-21"
 
 # APPAREL: what we designed, in page order (Chad, Dec 21: the crewneck goes first). Printed or stitched to order by our print partners.
 # stand = its spot on the stand in the walk and in the market tent on /road (walk/mesh.js STAND, road/shapes.js MARKET). keep the four words as they are.
+# more = the other photos you flip through on its card there, after img: the print close up, then the whole fit or the back. real photos only, square, in images/shop/.
 # short = the word under its little picture on the home page, row = a shorter price for that little picture. price IS shown, so look at it on Etsy whenever you bump WEAR_CHECKED.
 # blurb + fit come from the listing copy in Same Old Samsara/Etsy Overhaul 2026-12/READY TO UPLOAD/<piece>/UPLOAD.md.
 # The mushrooms really are all from the land: the list of every clip and photo is in Merch/land shirts 2026-11/README.md ("Sources").
 APPAREL = [
     {"name": "mushroom crewneck", "stand": "crew", "short": "crewneck", "kind": "crewneck", "id": "4621361001", "price": "$49.99", "img": "images/shop/crewneck.jpg",
      "alt": "Chad standing in a meadow in a washed black crewneck with a big collage of mushrooms printed on the front",
+     "more": [("images/shop/crewneck-print.jpg", "close up of the mushroom collage on the washed black crewneck, dozens of mushrooms packed together"),
+              ("images/shop/crewneck-fit.jpg", "Chad standing in a meadow in the crewneck, jeans and boots, hands in his pockets")],
      "blurb": "Nearly every mushroom we found in our woods in 2026, cut out of our own photos and video and packed into one collage. It's printed big on the front of a heavy, washed black cotton crewneck.",
      "fit": "Sizes S to 2XL. Chad is 6 ft tall and wears a medium."},
     {"name": "eternal return hoodie", "stand": "hoodie", "short": "hoodie", "kind": "hoodie", "id": "4621366726", "price": "$59.99", "img": "images/shop/hoodie.jpg",
      "alt": "Chad standing in a meadow in an off white hoodie with eternal return in small rust letters on the chest and a small crow on the last letter",
+     "more": [("images/shop/hoodie-print.jpg", "close up of eternal return in small rust typewriter letters on the off white hoodie, with a black crow on the last letter"),
+              ("images/shop/hoodie-back.jpg", "Chad from behind in the off white hoodie, showing the plain back and the hood")],
      "blurb": "\"eternal return.\" in small rust typewriter letters, with our crow sitting on the last letter. It's the old idea that everything comes back around. A thick, roomy hoodie in a warm off white.",
      "fit": "Sizes S to 2XL. Chad is 6 ft tall and wears a medium."},
     {"name": "crow tee", "stand": "tee", "short": "crow tee", "kind": "t-shirt", "id": "4641276082", "price": "$40 to $44", "row": "from $40", "img": "images/shop/crow-tee.jpg",
      "alt": "Chad standing in a meadow in a bone colored t-shirt with same old samsara in small rust letters and a small crow on the chest",
+     "more": [("images/shop/crow-tee-print.jpg", "close up of same old samsara in small rust letters on the bone tee, with a black crow on the last letter"),
+              ("images/shop/crow-tee-fit.jpg", "Chad standing in snowy woods in the crow tee, jeans and boots, looking off to the side")],
      "blurb": "A small \"same old samsara.\" and our crow on the chest of a heavy cotton tee, dyed so it looks faded and broken in from day one.",
      "fit": "Sizes S to 3XL. It's a boxy, oversized cut. Chad is 6 ft tall and wears a small, which sits like a regular fit on him."},
     {"name": "bronze beanie", "stand": "beanie", "short": "beanie", "kind": "beanie", "id": "4620285309", "price": "$40", "img": "images/shop/beanie.jpg",
      "alt": "Chad looking down so the cuff of a bronze rib knit beanie faces the camera, with same old samsara stitched on it in cream thread",
+     "more": [("images/shop/beanie-print.jpg", "close up of same old samsara stitched in cream thread on the cuff of the bronze beanie"),
+              ("images/shop/beanie-side.jpg", "Chad from the side in the bronze beanie, showing the folded cuff and the soft top")],
      "blurb": "Our name, stitched in cream on the cuff of a soft rib knit beanie. Warm without being bulky.",
      "fit": "One size."},
 ]
 
 # JEWELRY: no prices here on purpose, they change on Etsy and nobody remembers to change them here. Each piece links to its own listing.
+# The first one is the jewelry's little picture on the stand. Its card there flips through all of these. STAND_JEWELRY below says "most of them one seed bead at a time", so look at that line when this list changes.
 JEWELRY = [
     {"name": "cream + olive fringe", "kind": "earrings", "id": "4426089724", "img": "images/shop/cream-olive.jpg",
      "alt": "long cream and olive beaded fringe earrings"},
@@ -823,17 +833,21 @@ def hi_button(base, text="email us", solid=True):
 
 # ---------------- the stand: the wear stop on the walk, and our tent at the market on /road ----------------
 # There is one list of what we sell: APPAREL and JEWELRY, up top. The wear page shows all of it. The stand and the tent show the four
-# pieces of APPAREL (each hangs or sits at its "stand" spot in the 3D picture) and a rack of earrings, which stands for the jewelry.
+# pieces of APPAREL (each hangs or sits at its "stand" spot in the 3D picture) and a board with the jewelry on it.
 STAND_JEWELRY = "Earrings and bracelets Chad makes by hand, most of them one seed bead at a time. Every piece has its own listing on Etsy."
 
 def stand_things(base):
-    """everything on the stand, left to right: the four pieces of APPAREL, then the jewelry. out = its button leaves the site (Etsy, a new tab)."""
-    things = [{"id": p["stand"], "name": p["name"], "short": p["short"], "label": f"{p['kind']} · {p['price']}", "row": p.get("row", p["price"]),
-               "blurb": p["blurb"], "fit": p["fit"], "img": p["img"], "alt": p["alt"], "href": listing(p["id"]), "button": "see it on etsy", "out": True} for p in APPAREL]
-    j = JEWELRY[0]
-    things.append({"id": "jewelry", "name": "handmade jewelry", "short": "jewelry", "label": "earrings + bracelets", "row": "by hand",
-                   "blurb": STAND_JEWELRY, "fit": "", "img": j["img"], "alt": j["alt"], "href": base + "wear/#jewelry", "button": "see the jewelry", "out": False,
-                   "more": ["our etsy shop", SHOP]})
+    """everything on the stand, left to right: the four pieces of APPAREL, then the jewelry. shots = the photos you flip through on its card.
+    out = its little picture leaves the site when scripts are off (Etsy, a new tab)."""
+    things = [{"id": p.get("stand") or "piece-" + p["id"], "name": p["name"], "short": p["short"], "label": f"{p['kind']} · {p['price']}", "row": p.get("row", p["price"]),
+               "blurb": p["blurb"], "fit": p["fit"], "img": p["img"], "alt": p["alt"], "href": listing(p["id"]), "out": True,
+               "shots": [{"img": i, "alt": a} for i, a in [(p["img"], p["alt"]), *p.get("more", [])]]} for p in APPAREL]
+    if JEWELRY:                     # one card for all of it: each photo is a piece, and the button goes to that piece's own listing
+        j = JEWELRY[0]
+        things.append({"id": "jewelry", "name": "handmade jewelry", "short": "jewelry", "label": "earrings + bracelets", "row": "by hand",
+                       "blurb": STAND_JEWELRY, "fit": "", "img": j["img"], "alt": j["alt"], "href": base + "wear/#jewelry", "out": False,
+                       "shots": [{"img": x["img"], "alt": x["alt"], "name": x["name"], "label": f"{x['kind']} · made by hand", "href": listing(x["id"])} for x in JEWELRY],
+                       "more": ["all the jewelry", base + "wear/#jewelry"]})
     return things
 
 def stand_tiles(base):
@@ -845,15 +859,20 @@ def stand_tiles(base):
 
 def stand_card(base):
     """the card a thing on the stand opens, empty, and the list js/stand.js fills it from. once a page (the home page and /road)."""
-    things = [{"id": t["id"], "name": t["name"], "label": t["label"], "blurb": t["blurb"], "fit": t["fit"], "alt": t["alt"],
-               "src": base + variant(t["img"], 720, (1, 1)), "set": ", ".join(f"{base}{variant(t['img'], w, (1, 1))} {w}w" for w in (480, 720) if w <= image_size(t["img"])[0]),
-               "href": t["href"], "button": t["button"], "out": t["out"], "more": t.get("more")} for t in stand_things(base)]
+    def shot(x):
+        cw = crop_box(x["img"], (1, 1), (50, 50))[2]
+        have = [w for w in (480, 720) if w < cw] + ([cw] if cw < 720 else [])       # a small original is offered at its own full size too
+        copies = [f"{base}{variant(x['img'], w, (1, 1))} {w}w" for w in have]
+        return {"src": copies[-1].split(" ")[0], "set": ", ".join(copies), **{k: x[k] for k in ("alt", "name", "label", "href") if k in x}}
+    things = [{**{k: t[k] for k in ("id", "name", "label", "blurb", "fit", "href")}, "shots": [shot(x) for x in t["shots"]], "more": t.get("more")} for t in stand_things(base)]
     data = json.dumps(things).replace("</", "<" + chr(92) + "/")       # safe inside a script tag
     return f"""<dialog class="stand-card" id="stand-card" aria-labelledby="stand-name">
+  <div class="stand-shots"><div class="stand-strip" id="stand-strip" tabindex="0" role="group" aria-label="photos"></div>
+    <button type="button" class="stand-flip prev" id="stand-prev" aria-label="the photo before">&lsaquo;</button><button type="button" class="stand-flip next" id="stand-next" aria-label="the next photo">&rsaquo;</button>
+    <p class="stand-count" id="stand-count" role="status"></p></div>
   <button type="button" class="stand-x">close</button>
-  <img id="stand-photo" alt="" width="720" height="720">
   <div class="stand-in"><p class="label" id="stand-label"></p><h3 id="stand-name"></h3><p id="stand-blurb"></p><p class="fit" id="stand-fit"></p>
-  <div class="btns"><a class="btn solid" id="stand-buy"></a><a class="btn" id="stand-more" target="_blank" rel="noopener" hidden></a></div></div>
+  <div class="btns"><a class="btn solid" id="stand-buy" target="_blank" rel="noopener">see it on etsy</a><a class="btn" id="stand-more" hidden></a></div></div>
 </dialog>
 <script type="application/json" id="stand-data">{data}</script>
 <script src="{base}js/stand.js?v={ver("js/stand.js")}" defer></script>"""
@@ -886,8 +905,8 @@ def walk_stops(base):
          "links": loc("see what we make", "make/", True) + loc(f"free pattern: {free['name']}", f"patterns/{slug(free)}/") + loc("design your own", "bead-lab/")
                   + (loc("recipes", "recipes/") if len(RECIPES) >= 3 else "")},
         {"id": "wear", "name": "wear", "light": "noon", "side": "left", "was": "wear",
-         "alt": f"A print of a small wooden stand under an old apple tree. A crewneck, a hoodie and a tee hang on a rail, a beanie and a rack of earrings sit on the counter, and a {BIRD} stands on the roof.",
-         "body": f"""<p>We knocked a stand together under the old apple tree. It holds a few things we designed, and the jewelry Chad makes by hand. Tap one to look closer.</p>
+         "alt": f"A print of a small wooden stand beside an old apple tree, with a sign that says the stand. A crewneck, a hoodie and a tee hang on a rail, a beanie and a board of jewelry sit on the counter, and a {BIRD} sits up in the tree.",
+         "body": f"""<p>Here's what we make, set out by the old apple tree. Tap something to see it up close.</p>
       {stand_tiles(base)}""",
          "links": loc("see it all", "wear/", True) + ext("our etsy shop", SHOP)},
         {"id": "land", "name": "the land", "light": "golden hour", "side": "left", "was": "land year",
@@ -941,7 +960,7 @@ def walk_block(base, variant="home"):
       <div class="btns">{st['links']}</div>{st.get('after', '')}
     </div>
   </article>""" for i, st in enumerate(stops, 1))
-    return f"""<section class="walk" id="walk" aria-label="a walk around the land" data-bird="{BIRD}" data-film="{base}{variant_for_film(ep['img'])}">
+    return f"""<section class="walk" id="walk" aria-label="a walk around the land" data-bird="{BIRD}" data-film="{base}{variant_for_film(ep['img'])}" data-art="{base}walk/stand-art.webp?v={ver('walk/stand-art.webp')}">
 <nav class="trail" aria-label="stops on the walk"><div class="trail-in">
   <ol id="trail-list">
     <li><a href="#walk" data-go="0"><i aria-hidden="true"></i><span>the gate</span></a></li>
@@ -1399,8 +1418,8 @@ def road_page():
         <div class="links">{rows}</div>""",
          "links": ""},
         {"id": "market", "name": "the market", "where": "a roadside market · afternoon", "side": "left",
-         "alt": "A print of the truck and camper pulled off at a small roadside market: three pop up tents in a gravel lot. The middle one has a Same Old Samsara banner, a crewneck, a hoodie and a tee on a rail, and a beanie and a rack of earrings on the table.",
-         "body": f"""<p>Pull over, there's a market. The middle tent is ours, with the things we make back home. Tap one to look closer.</p>
+         "alt": "A print of the truck and camper pulled off at a small roadside market: three pop up tents in a gravel lot. The middle one has a Same Old Samsara banner, a crewneck, a hoodie and a tee on a rail, and a beanie and a board of jewelry on the table.",
+         "body": f"""<p>Pull over, there's a market. The middle tent is ours, with a few things we designed and the jewelry Chad makes by hand. Tap something to see it up close.</p>
         {stand_tiles(base)}""",
          "links": loc("see it all", "wear/", True) + ext("our etsy shop", SHOP)},
         {"id": "gas", "name": "gas", "where": "last gas · afternoon", "side": "left",
@@ -1469,7 +1488,7 @@ def road_page():
   <nav aria-label="more"><a href="{PN_YT}" target="_blank" rel="noopener">youtube</a><a href="{base}">the land</a></nav>
 </header>
 <main id="main">
-<section class="walk" id="walk" aria-label="the road south, and home again" data-scene="../road/roadworld.js" data-film="{base}{variant(v['img'], 480)}">
+<section class="walk" id="walk" aria-label="the road south, and home again" data-scene="../road/roadworld.js" data-film="{base}{variant(v['img'], 480)}" data-art="{base}walk/stand-art.webp?v={ver('walk/stand-art.webp')}">
 <nav class="trail" aria-label="stops on the road"><div class="trail-in">
   <ol id="trail-list">
     <li><a href="#walk" data-go="0"><i aria-hidden="true"></i><span>leaving</span></a></li>
