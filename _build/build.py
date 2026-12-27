@@ -581,9 +581,8 @@ def head(title, desc, base, path, noindex=False, jsonld=None, image=None, extra_
 <meta property="og:url" content="{canonical}">
 <meta property="og:image" content="{img}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" href="{base}favicon/favicon-96x96.png" sizes="96x96">
-<link rel="icon" type="image/svg+xml" href="{base}favicon/favicon.svg">
-<link rel="shortcut icon" href="{base}favicon/favicon.ico">
+<link rel="icon" href="{base}favicon/favicon.ico?v=2" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="{base}favicon/favicon.svg?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="{base}favicon/apple-touch-icon.png">
 <link rel="manifest" href="{base}favicon/site.webmanifest">
 <link rel="alternate" type="text/plain" title="llms.txt" href="{base}llms.txt">
@@ -1279,7 +1278,7 @@ def fieldguide_moved():
 <noscript><meta http-equiv="refresh" content="0; url=../land/#field-guide"></noscript>
 <link rel="canonical" href="{SITE}/land/"><meta name="robots" content="noindex, follow"><meta name="description" content="{e(desc)}">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:image" content="{SITE}/images/land/grasshopper.jpg"><meta property="og:url" content="{SITE}/land/"><meta property="og:type" content="website">
-<link rel="icon" type="image/svg+xml" href="../favicon/favicon.svg"></head>
+<link rel="icon" type="image/svg+xml" href="../favicon/favicon.svg?v=2"></head>
 <body><p>the field guide is on the land page now: <a href="../land/#field-guide">sameoldsamsara.xyz/land</a></p></body></html>
 """
 
@@ -1333,7 +1332,7 @@ def say_hi_page():
 def moved(title, to, canonical):
     """a tiny page for an address people guess (/shop, /contact). it sends them on, and tells search engines where the real page is."""
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>{e(title)} | Same Old Samsara</title>
-<link rel="canonical" href="{SITE}/{canonical}"><meta name="robots" content="noindex, follow"><link rel="icon" type="image/svg+xml" href="../favicon/favicon.svg"><meta http-equiv="refresh" content="0; url={to}"></head>
+<link rel="canonical" href="{SITE}/{canonical}"><meta name="robots" content="noindex, follow"><link rel="icon" type="image/svg+xml" href="../favicon/favicon.svg?v=2"><meta http-equiv="refresh" content="0; url={to}"></head>
 <body><p>this way: <a href="{to}">sameoldsamsara.xyz/{canonical}</a></p></body></html>
 """
 
@@ -1343,7 +1342,7 @@ def go_page():
     to = GO_TO.strip() or SITE + "/"
     assert to.startswith("https://"), "GO_TO must be a full https:// address"
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>this way | Same Old Samsara</title>
-<meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer-when-downgrade"><link rel="icon" type="image/svg+xml" href="../favicon/favicon.svg">
+<meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer-when-downgrade"><link rel="icon" type="image/svg+xml" href="../favicon/favicon.svg?v=2">
 <meta http-equiv="refresh" content="1; url={e(to)}"><script>location.replace({json.dumps(to)});</script>
 <style>body{{margin:0;min-height:100vh;display:grid;place-items:center;background:#fff4d9;color:#514f4c;font:18px/1.6 Georgia,serif;text-align:center}}a{{color:#514f4c}}p{{margin:.4em 1em}}</style></head>
 <body><main><p>this way: <a href="{e(to)}">{e(to.removeprefix("https://").rstrip("/"))}</a></p><p><small>not loading? the home page is <a href="{SITE}/">sameoldsamsara.xyz</a>.</small></p></main></body></html>
