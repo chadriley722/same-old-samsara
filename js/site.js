@@ -71,12 +71,12 @@
     set("season", ["deep winter", "deep winter", "mud season", "early spring", "spring", "early summer", "high summer", "late summer", "goldenrod season", now.getDate() < 20 ? "peak fall" : "late fall", "late fall", "early winter"][now.getMonth()]);
   });
 
-  /* ---------- right now: on the land (May 1 to Nov 14) or on the road for winter ---------- */
+  /* ---------- right now: on the land (May 1 to Nov 14), then a line that's true wherever we are ---------- */
   var nowEl = document.querySelector("[data-now]");
   if (nowEl) {
     var md = (now.getMonth() + 1) * 100 + now.getDate(), onRoad = md >= 1115 || md < 501;
     nowEl.querySelector("[data-now-text]").innerHTML = onRoad
-      ? 'on the road now. <a href="' + nowEl.dataset.now + '">the road videos</a>'
+      ? 'the land all year. the road when we\'re on it. <a href="' + nowEl.dataset.now + '">the road videos</a>'
       : md >= 1101 ? "on the land till mid november" : "on the land now";
     nowEl.classList.toggle("road", onRoad);
     nowEl.hidden = false;
