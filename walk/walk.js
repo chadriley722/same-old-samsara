@@ -135,7 +135,7 @@ async function start() {
   /* ---------- little buttons on things in the world ---------- */
   const hotBox = walk.querySelector(".walk-hot"), sayEl = walk.querySelector(".walk-say");
   const RAVEN = ["you made it. i'll show you around.", "they point that thing at everything.", "beads. thousands of them. i counted.", "shiny. i approve.",
-    "the river was here before any of us.", "the raccoon thinks nobody can see him.", "pull up a chair. not that one.", "they do read the mail.", "they leave every winter. i stay."];
+    "the river was here before any of us.", "the raccoon thinks nobody can see him.", "pull up a chair. not that one.", "they do read the mail.", "they come and go. i stay."];
   let sayTimer = 0, sayAt = null;
   function say(text, at) {
     sayEl.textContent = text; sayAt = at; sayEl.classList.add("on");

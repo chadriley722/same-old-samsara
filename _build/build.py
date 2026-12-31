@@ -201,18 +201,18 @@ PATTERNS = [
 
 # the wheel of the year on the land (public version: nothing here gives away where the land is)
 MONTHS = [  # year one. what the land does, plus our plans marked as plans. no chores we don't actually do.
-    ("jan", "Snow on the meadow. The land rests and we're south for the winter."),
+    ("jan", "Short days, bare trees. This is our first January with it."),
     ("feb", "The deepest cold. Somewhere out there the maples are getting ready."),
     ("mar", "Mud season. The snow pulls back off the meadow."),
     ("apr", "Peepers in the wet spots. First green under last year's grass."),
-    ("may", "Back on the land May 1. Leaves out, black flies out."),
+    ("may", "Ferns up, purple flowers all through the woods."),
     ("jun", "Long days. Everything grows a foot overnight. The plan for 2027: the first garden beds."),
     ("jul", "Fireflies over the meadow. The plan someday: fruit off our own food forest."),
     ("aug", "Hot and green. The goldenrod starts to turn."),
     ("sep", "Goldenrod everywhere. September 2026 is when we got the keys."),
     ("oct", "Peak color, then the leaves come down. Mushrooms after every rain."),
-    ("nov", "Bare trees, first frost. We close up and head south for the winter."),
-    ("dec", "First real snow. The land sleeps."),
+    ("nov", "Bare trees, hard frost, and the first snow that stays."),
+    ("dec", "Almost 60 one day, snow the next."),
 ]
 
 # spots on the illustrated map. x, y in the 1000 x 900 drawing. a cartoon, not to scale.
@@ -266,7 +266,7 @@ CRITTERS = [
     {"id": "woolly-bear", "img": "images/land/woolly-bear.jpg", "focus": "50% 77%", "zoom": 5, "name": "a woolly bear",
      "note": "A present for Daniel in October. It spends the winter frozen solid, then turns into an Isabella tiger moth."},
     {"id": "geese", "img": "images/land/geese.jpg", "focus": "50% 45%", "zoom": 2.5, "name": "canada geese",
-     "note": "A V of them heading south in late September. We followed in November."},
+     "note": "A V of them heading south in late September."},
     {"id": "raccoon", "img": "images/land/raccoon.jpg", "clip": "images/land/raccoon.mp4", "focus": "75% 43%", "zoom": 5, "name": "a raccoon",
      "note": "The trail cam's first night. It stared at the camera, then ducked under the gate. Whoever walks past next ends up here too."},
 ]
@@ -783,7 +783,7 @@ def footer(base):
   <p class="tagline">the same old cycle.</p>
   <nav class="foot-follow" aria-label="follow along"><span class="label">follow along</span>{follow}</nav>
   <nav class="foot-links" aria-label="every page">{site}<a href="{NEWSLETTER}" target="_blank" rel="noopener">newsletter</a></nav>
-  <p class="label">winters we travel as <a href="{PN}">pneuma nomads</a>. &copy; <span id="foot-year">2026</span> same old samsara.</p>
+  <p class="label">the road, when we're on it: <a href="{PN}">pneuma nomads</a>. &copy; <span id="foot-year">2026</span> same old samsara.</p>
 </div></footer>
 <script src="{base}js/site.js?v={ver('js/site.js')}" defer></script>
 </body>
@@ -927,7 +927,7 @@ def walk_stops(base):
          "links": hi_button(base) + ext("message us on instagram", IG) + ext("the newsletter", NEWSLETTER) + loc("who we are", "about/")},
         {"id": "road", "name": "the road", "light": "first light", "side": "left",
          "alt": f"A print of a country road at first light, seen from the middle of it. It runs east past a goldenrod meadow toward the sunrise, and a {BIRD} flies off ahead.",
-         "body": "<p>When the cold comes we hitch up and head south. Winters we travel as Pneuma Nomads, and the road has a page of its own.</p>",
+         "body": "<p>The road has a page of its own. New videos when we're on it.</p>",
          "links": loc("keep going down the road", "road/", True) + ext("pneuma nomads on youtube", PN_YT) + ext("instagram", PN_IG) + ext("tiktok", PN_TT) + ext(PN_SPOTIFY_TEXT, PN_SPOTIFY)},
     ]
 
@@ -1355,7 +1355,7 @@ def about_page():
   <h1>who's behind this</h1><p class="tag">chad + daniel.</p>
 </div></section>
 <section class="section"><div class="wrap prose reveal">
-  <p>We're Chad and Daniel, a couple who'd never homesteaded a day in our lives. In September 2026 we bought 34 acres in Central New York: meadow, woods and a river. We're building a homestead there, one tree at a time, with a food forest, a garden and more plants than we can name. We joke that it's our compound. And we're filming all of it. Summers on the land, winters on the road in our RV as <a href="{PN}">Pneuma Nomads</a>.</p>
+  <p>We're Chad and Daniel, a couple who'd never homesteaded a day in our lives. In September 2026 we bought 34 acres in Central New York: meadow, woods and a river. We're building a homestead there, one tree at a time, with a food forest, a garden and more plants than we can name. We joke that it's our compound. And we're filming all of it. Summers on the land, and the road when we're on it, as <a href="{PN}">Pneuma Nomads</a>.</p>
   <p><strong>Same Old Samsara</strong> is Chad's creative outlet. It started with memes, then beads and patterns, and now it's mostly film. Later maybe screen prints, or things made from what grows on the land.</p>
   <p>Samsara is the wheel: birth, death, coming back around. The {BIRD} sits on the ouroboros, the snake eating its tail. Seasons come back. Projects get set down and picked back up. The same old cycle.</p>
   <h2>what's here</h2>
