@@ -2,15 +2,15 @@
 """Builds sameoldsamsara.xyz, the almanac (v3, Oct 28 2026).
 
 Run from anywhere: python3 _build/build.py   (Jekyll skips folders starting with _, so this never goes live)
-Writes: index.html, land/, films/, wear/, say-hi/, patterns/ (+ one page per pattern), bead-lab/, about/, road/ (pneuma nomads, PN look), ig/ yt/ pin/
-(link-in-bio versions, noindex), jewelry/ shop/ and contact/ (addresses people guess, they point at wear/ and say-hi/), 404.html,
+Writes: index.html, land/, films/, wear/, say-hi/, patterns/ (+ one page per pattern), about/, road/ (pneuma nomads, PN look), ig/ yt/ pin/
+(link-in-bio versions, noindex), jewelry/ shop/ and contact/ (addresses people guess, they point at wear/ and say-hi/), bead-lab/ (gone, points to patterns/), 404.html,
 beadingpatterns.html (old url, points to patterns/), llms.txt, robots.txt, sitemap.xml.
 Copies pattern images from Same Old Samsara/Patterns/<design>/UPLOAD TO ETSY/ when they exist.
 Makes the phone sized copies of every picture in images/r/ (see pic() below). Commit that folder with the rest.
 
 To update: change EPISODES / JEWELRY / PATTERNS / SPOTS below and rerun.
   - a new episode → one dict at the top of EPISODES. While you're there, check the APPAREL + JEWELRY pieces are still for sale (and the apparel prices) and bump WEAR_CHECKED
-  - Kit account made → paste the form id into KIT_FORM (signups move from the Google Form to Kit)
+  - a different Kit form for pattern updates → paste its id into KIT_FORM. the newsletter is Substack (NEWSLETTER), not Kit
   - rotate the free pattern → move "featured": True to another free pattern (every free one has its own page, pdf at assets/<file>.pdf)
 """
 import datetime, html, json, pathlib, shutil, struct, subprocess
@@ -29,13 +29,10 @@ IG = "https://instagram.com/sameoldsamsara"
 TT = "https://tiktok.com/@sameoldsamsara"
 PIN = "https://pinterest.com/sameoldsamsara"
 PN = SITE + "/road/"
-NEWSLETTER = "https://docs.google.com/forms/d/e/1FAIpQLScRgNsfZYcnLNtfIYfRxKKghsxMu-UJ_4P8csSh8ErWM_AfNA/viewform?usp=header"
+NEWSLETTER = "https://sameoldsamsara.substack.com/subscribe"
 COFFEE = "https://buymeacoffee.com/sameoldsamsara"
-# the free pattern signup (js/patterns.js). KIT_FORM = the number in the Kit form's embed code (app.kit.com/forms/<id>/subscriptions).
-# empty = signups go to the old newsletter Google Form instead (same list Chad already has), so nothing waits on the Kit account.
+# the free pattern signup (js/patterns.js), for pattern updates only. KIT_FORM = the number in the Kit form's embed code (app.kit.com/forms/<id>/subscriptions).
 KIT_FORM = "10244514"
-GFORM_POST = "https://docs.google.com/forms/d/e/1FAIpQLScRgNsfZYcnLNtfIYfRxKKghsxMu-UJ_4P8csSh8ErWM_AfNA/formResponse"
-GFORM_FIELDS = {"email": "entry.1728941795", "name": "entry.2006408268", "ok": "entry.1744470812", "about": "entry.2070174567"}
 # the bird on the site: "crow" (since Nov 18) or "raven" (how it was). THIS ONE WORD SWITCHES IT: the 3D bird in the walk,
 # its call, every place the copy names it, and the still prints (images/birds/<bird>/ is copied over images/walk/ on build).
 # the emblem and the logo are the same drawing either way. to switch back: set "raven", run this file, commit, push.
@@ -361,14 +358,6 @@ def fg_names(ids):
     """[id, name] pairs for links to cards, checked against the cards that exist"""
     names = {c["id"]: c["name"] for c in CRITTERS + FINDS}
     return [[i, names[i]] for i in ids]
-
-TOHO = [  # bead lab palette: Toho 11/0 frosted colors from the published patterns
-    ("jet", "#262422"), ("white", "#f8f7f2"), ("light beige", "#e6d9bd"), ("egg shell", "#f1e6cf"), ("gray", "#b9b9b6"),
-    ("dark gray", "#8f8f8d"), ("pepper red", "#b8342c"), ("oxblood", "#5b2a27"), ("terra cotta", "#b04a2c"),
-    ("sunset orange", "#e5502a"), ("cantaloupe", "#ef7d22"), ("sunshine", "#f2c81f"), ("mint green", "#4bae57"),
-    ("pine green", "#2f6f43"), ("cornflower", "#6f95d3"), ("navy", "#3b3ca0"), ("antique purple", "#6b4458"),
-    ("soft mauve", "#b391a6"), ("shell pink", "#dcbdbd"),
-]
 
 e = html.escape
 TODAY = datetime.date.today().isoformat()
@@ -762,8 +751,9 @@ def patterns_grid(base, items, show_filters=True):
         f = [("all", "all"), ("brick-stitch", "brick stitch"), ("loom", "loom"), ("animals", "animals"), ("rainbow", "rainbow"),
              ("wavy-fringe", "wavy fringe"), ("space", "space"), ("symbols", "symbols"), ("christmas", "christmas"), ("halloween", "halloween")]
         btns = "".join(f'<button type="button" data-f="{k}" aria-pressed="{"true" if k == "all" else "false"}">{t}</button>' for k, t in f)
-        filt = f"""<div class="pfilters"><input type="search" id="psearch" placeholder="search patterns" aria-label="search patterns">
-  <div class="chips" role="group" aria-label="filter patterns">{btns}</div></div>"""
+        filt = f"""<div class="pfilters"><div class="psearch-box"><input type="search" id="psearch" placeholder="search patterns" aria-label="search patterns"><button type="button" id="psearch-clear" hidden>clear</button></div>
+  <div class="chips" role="group" aria-label="filter patterns">{btns}</div></div>
+  <div class="pnone"><p id="pnone" role="status"></p><button type="button" class="btn" id="pnone-all" hidden>show every pattern</button></div>"""
     return filt + f'<div class="pgrid" id="pgrid">{"".join(cards)}</div>'
 
 FOLLOW = [("youtube", YT, "the films"), ("instagram", IG, "the land + what we're making"), ("tiktok", TT, "short clips"), ("pinterest", PIN, "jewelry + patterns")]
@@ -774,7 +764,7 @@ def follow_block():
 
 def footer(base):
     follow = "".join(f'<a href="{u}" target="_blank" rel="noopener">{n}</a>' for n, u, _ in FOLLOW)
-    links = [("films", "films/"), ("make", "make/"), ("patterns", "patterns/"), ("design your own", "bead-lab/")]
+    links = [("films", "films/"), ("make", "make/"), ("patterns", "patterns/")]
     if len(RECIPES) >= 3: links.append(("recipes", "recipes/"))          # one recipe isn't a section yet. it's still on the make page
     links += [("wear", "wear/"), ("the land", "land/"), ("the road", "road/"), ("about", "about/"), ("say hi", "say-hi/")]
     site = "".join(f'<a href="{base}{h}">{t}</a>' for t, h in links)
@@ -901,7 +891,7 @@ def walk_stops(base):
         {"id": "make", "name": "make", "light": "late morning", "side": "right", "was": "make patterns recipes",
          "alt": f"A print of a white camper in a meadow with its awning out, a table and two chairs under the awning, and a {BIRD} on the roof.",
          "body": f"<p>{e(MAKE_INTRO)}</p>",
-         "links": loc("see what we make", "make/", True) + loc(f"free pattern: {free['name']}", f"patterns/{slug(free)}/") + loc("design your own", "bead-lab/")
+         "links": loc("see what we make", "make/", True) + loc(f"free pattern: {free['name']}", f"patterns/{slug(free)}/")
                   + (loc("recipes", "recipes/") if len(RECIPES) >= 3 else "")},
         {"id": "wear", "name": "wear", "light": "noon", "side": "left", "was": "wear",
          "alt": f"A print of a small wooden stand beside an old apple tree, with a sign that says the stand. A crewneck, a hoodie and a tee hang on a rail, a beanie and a board of jewelry sit on the counter, and a {BIRD} sits up in the tree.",
@@ -1010,7 +1000,7 @@ def make_shelves(base):
         {"id": "patterns", "name": "beading patterns", "count": f"{len(PATTERNS)} patterns", "feature": True,
          "note": "Brick stitch and bead loom patterns with every bead charted, a word chart you can tick off and the Toho colors listed. All of them are free.",
          "items": patterns_grid(base, free + picks, show_filters=False),
-         "links": [(f"every pattern ({len(PATTERNS)})", "patterns/"), ("design your own", "bead-lab/")]},
+         "links": [(f"every pattern ({len(PATTERNS)})", "patterns/")]},
         {"id": "recipes", "name": "recipes", "count": f"{len(RECIPES)} so far",
          "note": "Nothing fancy, mostly made by feel.",
          "items": f"""<div class="rcards">{"".join(recipe_card(r, f"{base}recipes/{r['slug']}/") for r in RECIPES)}</div>""",
@@ -1140,9 +1130,9 @@ def patterns_page():
     body = f"""<section class="hero small"><div class="wrap hero-text">
   <p class="label kicker"><a href="{base}make/">make</a> · patterns</p><h1>beading patterns</h1><p class="tag">every one of them free.</p>
   <p class="def">Brick stitch and bead loom patterns by Same Old Samsara. Every PDF has the bead diagram, a word chart you can tick off row by row, and the colors. They used to sell on Etsy. Now they're free here, you just leave your email and we'll write when there's a new one.</p>
-  <div class="btns center"><a class="btn" href="{base}bead-lab/">design your own</a><a class="btn" href="{COFFEE}" target="_blank" rel="noopener">tip us a coffee</a></div>
+  <div class="btns center"><a class="btn" href="{COFFEE}" target="_blank" rel="noopener">tip us a coffee</a></div>
 </div></section>
-<section class="section"><div class="wrap">{patterns_grid(base, order)}
+<section class="section" id="free"><div class="wrap">{patterns_grid(base, order)}
   <div class="note reveal"><p><strong>Don't bead?</strong> See <a href="{base}wear/">the finished pieces</a>.</p></div>
 </div></section>"""
     return page("Beading Patterns: Brick Stitch + Bead Loom PDFs | Same Old Samsara",
@@ -1155,24 +1145,25 @@ def pdf_size(f):
 
 def pattern_gate(base, p):
     """leave an email, get the pdf. it's a static site, so this is an honor system: the pdfs sit in assets/ like always.
-    with scripts off the plain links show. once someone signs up, this browser remembers and skips the form next time."""
+    with scripts off the plain links show. once someone signs up, this browser remembers and skips the form next time.
+    if a signup fails the form stays up to try again, says so, and the pdf shows under it anyway (js/patterns.js)."""
     files = pdfs(p)
     links = "".join(f'<a class="btn{" solid big" if i == 0 else ""}" href="{base}assets/{f}.pdf" target="_blank" rel="noopener" download>'
                     f'{"download the pdf" if len(files) == 1 else "download: " + e(lbl)}</a>' for i, (lbl, f) in enumerate(files))
     sizes = ", ".join(pdf_size(f) for _, f in files)
     tip = (f'<p class="pgate-tip">Free, always. If it saved you a few bucks, pay what you want with a '
            f'<a href="{COFFEE}" target="_blank" rel="noopener">coffee for us</a>. Totally optional.</p>')
-    cfg = e(json.dumps({"kit": KIT_FORM, "gform": GFORM_POST, "f": GFORM_FIELDS}))
+    cfg = e(json.dumps({"kit": KIT_FORM}))
     return f"""<div class="pgate" data-cfg="{cfg}">
         <form class="pgate-form" novalidate>
           <label class="label" for="pg-email">leave your email, get the pdf</label>
           <div class="pgate-row"><input id="pg-email" type="email" name="email" required autocomplete="email" inputmode="email" placeholder="your email">
           <button class="btn solid" type="submit">get the free pdf</button></div>
-          <p class="pgate-err label" role="alert" hidden>that email doesn't look right. try again?</p>
+          <p class="pgate-err label" role="alert" hidden></p>
           <p class="label dl-help">we'll write when there's a new pattern. no spam, unsubscribe anytime.</p>
         </form>
         <div class="pgate-files" hidden>
-          <p class="pgate-thanks">You're in. Here it is.</p>
+          <p class="pgate-thanks">Here it is.</p>
           <div class="btns">{links}</div>
           <p class="label dl-help">{"a pdf" if len(files) == 1 else f"{len(files)} pdfs"}, {sizes}. if it doesn't save, open this page in your own browser first.</p>
           {tip}
@@ -1230,43 +1221,6 @@ def pattern_detail(p):
     return page(f"Free {title_name.title()} {kind} Pattern (PDF) | Same Old Samsara", desc, base, f"patterns/{slug(p)}/", body,
                 here="make/", jsonld=[product, crumbs], image=img_abs,
                 extra_js=f'<script src="{base}js/patterns.js?v={ver("js/patterns.js")}" defer></script>')
-
-def beadlab_page():
-    base = "../"
-    pal = json.dumps([{"n": n, "c": c} for n, c in TOHO])
-    body = f"""<section class="hero small"><div class="wrap hero-text">
-  <p class="label kicker"><a href="{base}make/">make</a> · design your own</p><h1>the bead lab</h1><p class="tag">design your own brick stitch pattern.</p>
-  <p class="def">Tap beads to color them. Mirror mode keeps it symmetric. When you like it, grab the word chart and stitch it for real. It saves in your browser, so you can come back to it.</p>
-</div></section>
-<section class="section lab-section"><div class="wrap">
-  <div class="lab" id="lab" data-palette='{e(pal)}'>
-    <div class="lab-tools">
-      <div class="palette" id="palette" role="radiogroup" aria-label="bead colors"></div>
-      <div class="tool-row">
-        <button type="button" data-tool="paint" aria-pressed="true">paint</button>
-        <button type="button" data-tool="erase" aria-pressed="false">erase</button>
-        <button type="button" data-tool="fill" aria-pressed="false">fill</button>
-        <button type="button" id="mirror" aria-pressed="true">mirror</button>
-      </div>
-      <div class="tool-row">
-        <button type="button" id="undo">undo</button><button type="button" id="clear">clear</button>
-        <label class="size">size <select id="labsize"><option value="14x18">small</option><option value="18x26" selected>medium</option><option value="24x34">large</option></select></label>
-      </div>
-      <div class="tool-row">
-        <button type="button" class="solid" id="chartbtn">word chart</button><button type="button" id="png">save image</button>
-      </div>
-      <p class="label" id="labcount">0 beads</p>
-      <p class="label touch-tip">one finger paints. pinch with two to zoom in.</p>
-    </div>
-    <div class="lab-board"><svg id="board" role="img" aria-label="brick stitch grid. tap or drag across the beads to color them."></svg></div>
-  </div>
-  <div class="chart-out" id="chartout" hidden><h3 class="mini">your word chart</h3><p class="label">rows top to bottom. → left to right, ← right to left. start with a ladder of your widest row.</p><pre id="charttext"></pre>
-    <button type="button" class="btn" id="copychart">copy it</button></div>
-  <div class="note reveal"><p>Made something? Tag <strong>@sameoldsamsara</strong>. Want a finished pattern instead? <a href="{base}patterns/">The pattern library</a>.</p></div>
-</div></section>"""
-    return page("The Bead Lab: Design Your Own Brick Stitch Pattern | Same Old Samsara",
-                "A free brick stitch pattern maker. Color beads on a real offset brick grid with Toho colors, mirror for symmetry, and get a word chart to stitch from.",
-                base, "bead-lab/", body, here="bead-lab/", extra_js=f'<script src="{base}js/beadlab.js" defer></script>')
 
 def fieldguide_moved():
     """the field guide moved onto the land page (Nov 13). every nature pin on Pinterest links to field-guide/#<id>, so this page
@@ -1363,7 +1317,6 @@ def about_page():
     <li><a href="{base}films/">Films</a>: the documentary, a season a year on <a href="{YT}" target="_blank" rel="noopener">YouTube</a>.</li>
     <li><a href="{base}wear/">Wear</a>: a crewneck, a hoodie, a tee and a beanie we designed, and beaded earrings and bracelets made by hand. All sold through our Etsy shop.</li>
     <li><a href="{base}patterns/">Beading patterns</a>: brick stitch and bead loom PDFs. Every one is a free download.</li>
-    <li><a href="{base}bead-lab/">The bead lab</a>: a free tool to design your own brick stitch pattern.</li>
     <li><a href="{base}land/#field-guide">The field guide</a>: the animals, plants and mushrooms we've found on the land so far.</li>
   </ul>
   <h2 id="say-hi">say hi</h2>
@@ -1636,7 +1589,7 @@ def llms_txt():
     for p in pattern_order():
         if p.get("free"):
             lines.append(f"- [{p['name']}]({SITE}/patterns/{slug(p)}/): free {p['type']} pattern. {p['blurb']}")
-    lines += ["", "## Tools", f"- [The field guide]({SITE}/land/#field-guide): the animals, plants and fungi found on the land so far, as a small guessing game.", f"- [The bead lab]({SITE}/bead-lab/): free in-browser brick stitch designer. Toho 11/0 colors, mirror mode, exports a word chart.", "",
+    lines += ["", "## Field guide", f"- [The field guide]({SITE}/land/#field-guide): the animals, plants and fungi found on the land so far, as a small guessing game.", "",
               "## Recipes"] + [f"- [{r['name'].title()}]({SITE}/recipes/{r['slug']}/): {r['blurb']}" for r in RECIPES] + ["",
               "## Wear", f"- [Wear]({SITE}/wear/): the apparel we designed, with prices and fit, and the jewelry Chad makes by hand, with photos. Each piece links to its Etsy listing.",
               f"- [Same Old Samsara on Etsy]({SHOP}): apparel we designed, made to order (a mushroom collage crewneck, a crow hoodie, a crow tee and a beanie with our name stitched on it), and handmade beaded earrings, bracelets and necklaces.", f"- [Depop]({DEPOP})", "",
@@ -1717,7 +1670,7 @@ if __name__ == "__main__":
     write("patterns/index.html", patterns_page())
     paged = [p for p in PATTERNS if has_page(p)]
     for p in paged: write(f"patterns/{slug(p)}/index.html", pattern_detail(p))
-    write("bead-lab/index.html", beadlab_page())
+    write("bead-lab/index.html", moved("Beading Patterns", "../patterns/", "patterns/"))      # the bead lab is gone (Dec 31, 2026)
     write("field-guide/index.html", fieldguide_moved())
     write("about/index.html", about_page())
     write("recipes/index.html", recipes_page())
@@ -1728,7 +1681,7 @@ if __name__ == "__main__":
     write("beadingpatterns.html", old_patterns_redirect())
     write("llms.txt", llms_txt())
     write("robots.txt", robots_txt())
-    write("sitemap.xml", sitemap(["", "films/", "make/", "wear/", "land/", "road/", "say-hi/", "patterns/", "bead-lab/", "about/", "recipes/"] + [f"patterns/{slug(p)}/" for p in paged] + [f"recipes/{r['slug']}/" for r in RECIPES]))
+    write("sitemap.xml", sitemap(["", "films/", "make/", "wear/", "land/", "road/", "say-hi/", "patterns/", "about/", "recipes/"] + [f"patterns/{slug(p)}/" for p in paged] + [f"recipes/{r['slug']}/" for r in RECIPES]))
     for night in ("", "-night"): variant(f"images/walk/0-gate{night}.webp", 720)      # walk.css paints these behind the walk on a phone
     variant("images/road/0-leave.webp", 720)                                         # and road.css paints this one behind the road
     check_jewelry()

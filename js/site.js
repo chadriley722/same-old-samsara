@@ -185,18 +185,27 @@
   var grid = document.getElementById("pgrid");
   if (grid) {
     var chips = document.querySelectorAll(".chips button"), q = document.getElementById("psearch"), f = "all";
+    var clear = document.getElementById("psearch-clear"), none = document.getElementById("pnone"), showAll = document.getElementById("pnone-all");
+    var plain = function (t) { return t.toLowerCase().replace(/[-\s]+/g, " ").trim(); };      // "brick stitch" finds what's tagged brick-stitch
     var apply = function () {
-      var s = (q && q.value || "").trim().toLowerCase();
+      var s = plain(q && q.value || ""), shown = 0;
       grid.querySelectorAll(".pcard").forEach(function (c) {
         var okF = f === "all" || c.dataset.tags.split(" ").indexOf(f) > -1;
-        var okS = !s || (c.dataset.name + " " + c.dataset.tags).toLowerCase().indexOf(s) > -1;
+        var okS = !s || plain(c.dataset.name + " " + c.dataset.tags).indexOf(s) > -1;
         c.hidden = !(okF && okS);
+        if (!c.hidden) shown++;
       });
+      if (clear) clear.hidden = !q.value;
+      if (none) none.textContent = shown ? "" : s ? 'Nothing here matches "' + q.value.trim() + '"' + (f === "all" ? "." : " with that filter on.") : "Nothing here with that filter on.";
+      if (showAll) showAll.hidden = shown > 0;
     };
     var pick = function (b) { f = b.dataset.f; chips.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); apply(); };
     chips.forEach(function (b) { b.addEventListener("click", function () { pick(b); }); });
     if (q) q.addEventListener("input", apply);
-    // a link like patterns/#free opens with that filter already on
+    if (clear) clear.addEventListener("click", function () { q.value = ""; apply(); q.focus(); });
+    if (showAll) showAll.addEventListener("click", function () { q.value = ""; pick(chips[0]); q.focus(); });
+    if (q && q.value) apply();                           // the browser put an old search back (the back button)
+    // a link like patterns/#loom opens with that filter already on (#free is the library itself, every pattern is free)
     var want = location.hash.slice(1), chip = want && [].filter.call(chips, function (b) { return b.dataset.f === want; })[0];
     if (chip) pick(chip);
   }

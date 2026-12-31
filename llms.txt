@@ -46,9 +46,8 @@ PDF patterns, all free (leave an email to download). Full library: https://sameo
 - [witch hat + wizard hat](https://sameoldsamsara.xyz/patterns/witch-and-wizard-hats/): free brick stitch pattern. Two pointy hats, one listing. A witch hat and a starry wizard hat.
 - [christmas tree](https://sameoldsamsara.xyz/patterns/christmas-tree/): free brick stitch pattern. A three tier pine with a gold star and a few lights. One piece worked up from the widest row, so it's a good first pattern. Free for the holidays.
 
-## Tools
+## Field guide
 - [The field guide](https://sameoldsamsara.xyz/land/#field-guide): the animals, plants and fungi found on the land so far, as a small guessing game.
-- [The bead lab](https://sameoldsamsara.xyz/bead-lab/): free in-browser brick stitch designer. Toho 11/0 colors, mirror mode, exports a word chart.
 
 ## Recipes
 - [Maple Pecan Sweet Potato Mash](https://sameoldsamsara.xyz/recipes/maple-pecan-sweet-potato-mash/): Creamy sweet potatoes baked under toasted pecans and a drizzle of maple syrup.

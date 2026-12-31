@@ -186,11 +186,17 @@ html:not(.js) .almanac { display: none; }   /* the strip is filled in by js/site
 
 /* ---------- patterns ---------- */
 .pfilters { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 22px; }
-#psearch { font: 16px var(--body); min-height: 44px; padding: 10px 16px; border-radius: 999px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); min-width: 220px; flex: 1 1 220px; max-width: 320px; }
+#psearch { font: 16px var(--body); min-height: 44px; padding: 10px 16px; border-radius: 999px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); min-width: 0; flex: 1 1 auto; }
+#psearch::-webkit-search-cancel-button { display: none; }   /* we have our own clear button */
+.psearch-box { display: flex; align-items: center; gap: 8px; flex: 1 1 220px; max-width: 320px; min-width: 220px; }
+#psearch-clear { font: 13.5px var(--label); min-height: 44px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--rule); background: transparent; color: var(--ink); cursor: pointer; }
+#psearch-clear[hidden], #pnone-all[hidden] { display: none; }
+.pnone p { margin: 0 0 14px; font-size: 18px; overflow-wrap: anywhere; }
+.pnone p:empty { display: none; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chips button, .tool-row button { font: 13.5px var(--label); padding: 7px 12px; border-radius: 999px; border: 1px solid var(--rule); background: transparent; color: var(--ink); cursor: pointer; }
-.chips button[aria-pressed="true"], .tool-row button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-@media (pointer: coarse) { .chips button, .tool-row button { min-height: 44px; padding-inline: 15px; } .chips { gap: 8px; } }
+.chips button { font: 13.5px var(--label); padding: 7px 12px; border-radius: 999px; border: 1px solid var(--rule); background: transparent; color: var(--ink); cursor: pointer; }
+.chips button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+@media (pointer: coarse) { .chips button { min-height: 44px; padding-inline: 15px; } .chips { gap: 8px; } }
 .pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px; }
 .pcard { text-decoration: none; display: flex; flex-direction: column; gap: 6px; }
 .pcard[hidden] { display: none; }
@@ -215,6 +221,7 @@ html:not(.js) .almanac { display: none; }   /* the strip is filled in by js/site
 .pgate-row input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .pgate-err { color: var(--accent); margin-top: 8px; }
 .pgate-thanks { font: 600 22px var(--display); margin: 0 0 10px; }
+.pgate-form:not([hidden]) + .pgate-files { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--rule); }   /* a signup that failed: the form stays, the pdf shows under it */
 .pgate-files .btns { flex-wrap: wrap; }
 .pgate-tip { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 16px; }
 .pgate-tip a { color: var(--accent); }
@@ -319,32 +326,6 @@ h3.mini { font-size: 22px; margin: 22px 0 10px; }
 .follow a { display: flex; flex-direction: column; gap: 2px; padding: 16px; border: 1px solid var(--rule); border-radius: 10px; text-decoration: none; transition: background .2s, transform .2s; }
 .follow a:hover { background: var(--card); transform: translateY(-2px); }
 .follow strong { font-family: var(--display); font-size: 20px; font-weight: 600; }
-
-/* ---------- bead lab ---------- */
-.lab { display: grid; grid-template-columns: 300px 1fr; gap: 28px; align-items: start; }
-@media (max-width: 820px) { .lab { grid-template-columns: 1fr; } }
-.lab-tools { display: flex; flex-direction: column; gap: 14px; position: sticky; top: 80px; background: var(--card); padding: 16px; border-radius: 10px; box-shadow: var(--shadow); }
-@media (max-width: 820px) { .lab-tools { position: static; } }
-.palette { display: grid; grid-template-columns: repeat(auto-fill, 34px); gap: 7px; }
-.palette button { width: 34px; height: 34px; border-radius: 8px; border: 2px solid var(--rule); cursor: pointer; padding: 0; }
-@media (pointer: coarse) { .palette { grid-template-columns: repeat(auto-fill, 44px); gap: 8px; } .palette button { width: 44px; height: 44px; } .size select { min-height: 44px; padding-inline: 10px; } }
-.touch-tip { display: none; }
-@media (pointer: coarse) { .touch-tip { display: block; } }
-.palette button[aria-checked="true"] { outline: 3px solid var(--accent); outline-offset: 2px; }
-.tool-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.tool-row button.solid { background: var(--ink); color: var(--bg); }
-.size { font: 13.5px var(--label); display: flex; gap: 6px; align-items: center; }
-.size select { font: inherit; background: transparent; color: var(--ink); border: 1px solid var(--rule); border-radius: 6px; padding: 4px; }
-.lab-board { overflow: auto; touch-action: pinch-zoom; }   /* one finger paints. two fingers zoom the page in, so the beads get big enough for a thumb */
-#board { width: 100%; max-width: 560px; height: auto; display: block; margin: 0 auto; user-select: none; }
-#board .b { stroke: rgba(51, 53, 31, .35); stroke-width: .6; cursor: crosshair; }
-#board .b.empty { fill: color-mix(in srgb, var(--ink) 4%, transparent); stroke: color-mix(in srgb, var(--ink) 38%, transparent); stroke-dasharray: 2 2; }   /* plain enough to see where to tap, day or night */
-:root[data-theme="night"] #board .b.empty { fill: color-mix(in srgb, var(--ink) 9%, transparent); stroke: color-mix(in srgb, var(--ink) 55%, transparent); }
-:root[data-theme="night"] #board .b { stroke: rgba(0, 0, 0, .5); }
-@media (max-width: 820px) { .lab-section .wrap { padding-inline: 10px; } }
-#board .axis { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 4 4; opacity: .5; }
-.chart-out { margin-top: 26px; background: var(--card); padding: 18px; border-radius: 10px; box-shadow: var(--shadow); }
-.chart-out pre { white-space: pre-wrap; font: 14px/1.7 var(--label); margin: 12px 0; max-height: 420px; overflow: auto; }
 
 /* ---------- footer ---------- */
 .foot { padding: 60px 0 50px; text-align: center; border-top: 1px solid var(--rule); }
